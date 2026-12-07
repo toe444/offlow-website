@@ -1,0 +1,449 @@
+.brand-section {
+  background-color: var(--color-ivory);
+  color: var(--color-brown);
+}
+
+.brand-container {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.brand-block {
+  padding: 110px 40px;
+  border-top: 1px solid rgba(68, 40, 31, 0.1);
+}
+
+.brand-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-orange);
+  margin-bottom: 12px;
+}
+
+.brand-title {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-bottom: 14px;
+}
+
+.brand-subtitle {
+  font-size: 0.96rem;
+  color: var(--color-brown-muted);
+  line-height: 1.75;
+  max-width: 660px;
+}
+
+/* 04-1 Story */
+.brand-story__grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 64px;
+}
+
+.brand-story__title {
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  margin-bottom: 32px;
+}
+
+.brand-story__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.brand-story__line,
+.brand-story__closing {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-brown-muted);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.75s var(--ease-out-expo), transform 0.75s var(--ease-out-expo);
+}
+
+.brand-story__closing {
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--color-brown);
+}
+
+.brand-story__line.is-visible,
+.brand-story__closing.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.brand-story__visual {
+  will-change: transform;
+}
+
+.brand-story__frame {
+  padding: 36px 28px 24px;
+  background-color: #f3e3c9;
+  border: 1px solid rgba(68, 40, 31, 0.1);
+}
+
+.brand-story__img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 18px;
+}
+
+.brand-story__caption {
+  display: block;
+  font-size: 0.75rem;
+  color: rgba(68, 40, 31, 0.58);
+  text-align: right;
+}
+
+/* 04-2 Philosophy (Ref 5) */
+.philo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 44px;
+}
+
+.philo-card {
+  min-height: 360px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(68, 40, 31, 0.16);
+  transition: transform 0.45s var(--ease-out-expo);
+}
+
+.philo-card:hover {
+  transform: translateY(-4px);
+}
+
+.philo-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.philo-icon {
+  width: 44px;
+  height: 44px;
+  transition: transform 0.6s var(--ease-out-expo);
+}
+
+.philo-card:hover .philo-icon {
+  transform: rotate(12deg) scale(1.08);
+}
+
+.philo-card__num {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border: 1px solid currentColor;
+  opacity: 0.65;
+}
+
+.philo-card__title {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.philo-card__sub {
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.philo-card__desc {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  opacity: 0.84;
+}
+
+/* 04-3 Lifestyle Strip (Ref 2) */
+.brand-lifestyle {
+  padding-left: 0;
+  padding-right: 0;
+  overflow: hidden;
+}
+
+.brand-lifestyle .brand-container {
+  padding: 0 40px;
+}
+
+.lifestyle-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.lifestyle-pause-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(68, 40, 31, 0.25);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.lifestyle-pause-btn:hover {
+  background-color: var(--color-brown);
+  color: var(--color-ivory);
+}
+
+.lifestyle-stage {
+  position: relative;
+  margin-top: 56px;
+  padding: 64px 0;
+}
+
+.lifestyle-bg-product {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0.22;
+}
+
+.lifestyle-bg-product img {
+  width: min(560px, 80vw);
+  transform: rotate(-14deg);
+}
+
+.lifestyle-strip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 18px;
+  padding: 0 40px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.lifestyle-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.lifestyle-strip.is-dragging {
+  cursor: grabbing;
+}
+
+.lifestyle-card {
+  flex: 0 0 250px;
+}
+
+.lifestyle-card__media {
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(68, 40, 31, 0.12);
+}
+
+.lifestyle-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lifestyle-card__placeholder {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0.9;
+}
+
+.lifestyle-card__caption {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--color-brown-muted);
+}
+
+/* 04-4 Design Identity */
+.identity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 44px;
+}
+
+.identity-item__media {
+  height: 290px;
+  background-color: #f3e3c9;
+  border: 1px solid rgba(68, 40, 31, 0.1);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.identity-item__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out-expo);
+}
+
+.identity-item:hover .identity-item__media img {
+  transform: scale(1.06);
+}
+
+.identity-crop-cozy {
+  object-position: center;
+  padding: 20px;
+  object-fit: contain !important;
+}
+
+.identity-crop-tactile {
+  object-position: center 72%;
+  transform: scale(1.18);
+}
+
+.identity-crop-retro {
+  object-position: 35% 45%;
+  transform: scale(1.35);
+}
+
+.identity-item__title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.identity-item__desc {
+  font-size: 0.88rem;
+  color: var(--color-brown-muted);
+  line-height: 1.65;
+}
+
+/* 04-5 Brand Colors */
+.color-blocks {
+  display: flex;
+  gap: 12px;
+  margin-top: 44px;
+  min-height: 320px;
+}
+
+.color-block {
+  flex: 1;
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(68, 40, 31, 0.16);
+  transition: flex 0.55s var(--ease-out-expo);
+  overflow: hidden;
+}
+
+.color-block:hover {
+  flex: 1.85;
+}
+
+.color-block__name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.color-block__hex {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  opacity: 0.72;
+  margin-top: 4px;
+}
+
+.color-block__korean {
+  font-size: 1.06rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.color-block__meaning {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  opacity: 0.86;
+}
+
+/* 04-6 Brand Logo */
+.brand-logo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 56px;
+}
+
+.brand-logo-lead {
+  font-size: 1.12rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.brand-logo-showcase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 54px 32px;
+  background-color: #f3e3c9;
+  border: 1px solid rgba(68, 40, 31, 0.1);
+}
+
+.brand-logo-showcase__box {
+  width: min(360px, 80%);
+  height: 124px;
+}
+
+@media (max-width: 1024px) {
+  .brand-story__grid,
+  .brand-logo-grid,
+  .philo-grid,
+  .identity-grid {
+    grid-template-columns: 1fr;
+  }
+  .color-blocks {
+    flex-direction: column;
+    min-height: auto;
+  }
+  .color-block {
+    min-height: 160px;
+  }
+  .color-block:hover {
+    flex: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .brand-block {
+    padding: 76px 20px;
+  }
+  .brand-lifestyle .brand-container {
+    padding: 0 20px;
+  }
+  .lifestyle-strip {
+    padding: 0 20px;
+  }
+}
