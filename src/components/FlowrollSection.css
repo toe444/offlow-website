@@ -1,70 +1,83 @@
 .flowroll-section {
   position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-ivory);
   color: var(--color-brown);
-  padding: 120px 40px 140px;
+  padding: clamp(104px, 13svh, 168px) var(--gutter) clamp(72px, 10svh, 128px);
   overflow: hidden;
 }
 
 .flowroll-section__container {
-  max-width: 1360px;
-  margin: 0 auto;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
+/* ---------- Header: left-aligned on the grid ---------- */
 .flowroll-header {
-  max-width: 440px;
-  margin-bottom: 36px;
+  max-width: min(760px, 60vw);
+  margin-bottom: clamp(8px, 2svh, 28px);
 }
 
 .flowroll-header__eyebrow {
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-family: var(--font-display);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.07em;
   color: var(--color-green);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .flowroll-header__title {
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.08;
-  margin-bottom: 14px;
+  font-size: var(--fs-product);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  margin-bottom: clamp(14px, 1.6vw, 28px);
 }
 
 .flowroll-header__lead {
-  font-size: 1.08rem;
-  font-weight: 600;
-  margin-bottom: 6px;
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1.4;
+  margin-bottom: 8px;
 }
 
 .flowroll-header__sub {
-  font-size: 0.92rem;
+  font-size: var(--fs-body);
   color: var(--color-brown-muted);
   line-height: 1.65;
 }
 
-/* Center Stage */
+/* ---------- Stage: features spread to both screen edges ---------- */
 .flowroll-stage {
   display: grid;
-  grid-template-columns: 280px 1fr 280px;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 2.3fr) minmax(240px, 1fr);
   align-items: center;
-  gap: 28px;
-  margin: 20px 0 54px;
-  min-height: 460px;
+  gap: clamp(20px, 3vw, 64px);
+  flex: 1;
+  margin: clamp(0px, 1svh, 16px) 0 clamp(36px, 6svh, 80px);
+  min-height: min(56svh, 620px);
 }
 
 .flowroll-features-col {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: clamp(20px, 3svh, 40px);
   z-index: 3;
+}
+
+.flowroll-features-col--right {
+  text-align: left;
 }
 
 .flowroll-feature {
   border-top: 1px solid var(--color-brown-soft);
-  padding-top: 16px;
+  padding-top: 18px;
   cursor: pointer;
   transition: border-color 0.3s ease;
 }
@@ -77,21 +90,24 @@
 .flowroll-feature__head {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
 }
 
 .flowroll-feature__num {
   font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.07em;
   color: var(--color-orange);
-  padding-top: 4px;
+  padding-top: 0.55em;
 }
 
 .flowroll-feature__title {
-  font-size: 1.06rem;
-  font-weight: 600;
-  margin-bottom: 3px;
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 6px;
   transition: color 0.25s ease;
 }
 
@@ -100,67 +116,65 @@
 }
 
 .flowroll-feature__sub {
-  font-size: 0.85rem;
+  font-size: var(--fs-body);
   color: var(--color-brown-muted);
+  line-height: 1.55;
 }
 
 .flowroll-feature__body {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 0.4s var(--ease-out-expo), opacity 0.35s ease, margin-top 0.35s ease;
+  transition: grid-template-rows 0.5s var(--ease-out-expo), opacity 0.4s ease, margin-top 0.4s ease;
 }
 
 .flowroll-feature.is-active .flowroll-feature__body {
   grid-template-rows: 1fr;
   opacity: 1;
-  margin-top: 12px;
-}
-
-.flowroll-feature__desc,
-.flowroll-feature__video-slot {
-  overflow: hidden;
+  margin-top: 14px;
 }
 
 .flowroll-feature__body > * {
   min-height: 0;
+  overflow: hidden;
 }
 
 .flowroll-feature__desc {
-  font-size: 0.84rem;
-  line-height: 1.65;
+  font-size: clamp(0.95rem, 0.88vw, 1.1rem);
+  line-height: 1.7;
   color: var(--color-brown);
 }
 
 .flowroll-feature__video-slot {
-  margin-top: 10px;
-  padding: 9px 12px;
+  margin-top: 12px;
+  padding: 10px 14px;
   border-radius: 8px;
   border: 1px dashed rgba(68, 40, 31, 0.25);
   background-color: rgba(255, 255, 255, 0.32);
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   color: var(--color-brown-muted);
 }
 
-/* Center Product */
+/* ---------- Center product ---------- */
 .flowroll-center {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 430px;
+  min-height: min(56svh, 620px);
 }
 
 .flowroll-bg-type {
   position: absolute;
   font-family: var(--font-display);
-  font-size: clamp(4.2rem, 8.5vw, 7.6rem);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: rgba(68, 40, 31, 0.06);
+  font-size: clamp(5rem, 12vw, 17rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: rgba(68, 40, 31, 0.055);
   user-select: none;
   pointer-events: none;
   white-space: nowrap;
@@ -168,15 +182,11 @@
 
 .flowroll-ring {
   position: absolute;
-  width: min(440px, 90vw);
-  height: min(440px, 90vw);
+  width: min(60vw, 112svh, 920px);
+  height: min(60vw, 112svh, 920px);
+  max-width: 100%;
   pointer-events: none;
-  animation: slowSpin 48s linear infinite;
-  transition: transform 0.5s var(--ease-out-expo), opacity 0.4s ease;
-}
-
-.flowroll-ring.is-focused {
-  opacity: 0.95;
+  animation: slowSpin 60s linear infinite;
 }
 
 @keyframes slowSpin {
@@ -191,8 +201,8 @@
 .flowroll-product-btn {
   position: relative;
   z-index: 2;
-  width: min(460px, 84%);
-  transition: transform 0.55s var(--ease-out-expo);
+  width: min(100%, calc(60svh * 1.5), 960px);
+  transition: transform 0.6s var(--ease-out-expo);
 }
 
 .flowroll-product-btn:hover {
@@ -203,8 +213,8 @@
   width: 100%;
   height: auto;
   opacity: 0;
-  transform: translateY(34px) scale(0.95);
-  transition: opacity 0.9s var(--ease-out-expo), transform 1s var(--ease-out-expo);
+  transform: translateY(40px) scale(0.94);
+  transition: opacity 0.9s var(--ease-out-expo), transform 1.1s var(--ease-out-expo);
 }
 
 .flowroll-product-img.is-settled {
@@ -223,8 +233,8 @@
 }
 
 .flowroll-hotspot__pulse {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background-color: var(--color-orange);
   border: 2px solid var(--color-ivory);
@@ -233,12 +243,12 @@
 }
 
 .flowroll-hotspot__label {
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
   background-color: var(--color-brown);
   color: var(--color-ivory);
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: var(--fs-label);
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -251,19 +261,20 @@
   }
 }
 
-/* Bottom Reviews & CTA */
+/* ---------- Bottom: reviews left, CTA right ---------- */
 .flowroll-bottom {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 28px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 80px);
+  flex-wrap: wrap;
 }
 
 .flowroll-reviews {
-  width: min(560px, 100%);
+  width: min(760px, 100%);
   border-top: 1px solid var(--color-brown-soft);
   border-bottom: 1px solid var(--color-brown-soft);
-  padding: 22px 0 16px;
+  padding: 26px 0 18px;
 }
 
 .flowroll-reviews__viewport {
@@ -273,49 +284,50 @@
 
 .flowroll-reviews__track {
   display: flex;
-  transition: transform 0.6s var(--ease-out-expo);
+  transition: transform 0.7s var(--ease-out-expo);
 }
 
 .flowroll-review-card {
   flex: 0 0 100%;
-  padding: 4px 6px;
+  padding: 4px 6px 4px 0;
 }
 
 .flowroll-review-card__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .flowroll-review-card__stars {
   color: var(--color-orange);
-  font-size: 0.85rem;
+  font-size: var(--fs-body);
   letter-spacing: 0.08em;
 }
 
 .flowroll-review-card__author {
-  font-size: 0.8rem;
+  font-size: var(--fs-label);
   color: var(--color-brown-muted);
 }
 
 .flowroll-review-card__quote {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 6px;
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
 }
 
 .flowroll-review-card__body {
-  font-size: 0.88rem;
+  font-size: var(--fs-body);
   color: var(--color-brown-muted);
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .flowroll-reviews__controls {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .flowroll-reviews__dots {
@@ -325,15 +337,15 @@
 }
 
 .flowroll-reviews__dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background-color: rgba(68, 40, 31, 0.22);
   transition: width 0.3s ease, background-color 0.3s ease;
 }
 
 .flowroll-reviews__dot.is-active {
-  width: 20px;
+  width: 22px;
   border-radius: 999px;
   background-color: var(--color-orange);
 }
@@ -345,8 +357,8 @@
 }
 
 .flowroll-reviews__nav-btn {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1px solid var(--color-brown-soft);
   display: inline-flex;
@@ -361,23 +373,22 @@
 }
 
 .flowroll-reviews__disclaimer {
-  margin-top: 10px;
-  font-size: 0.72rem;
-  color: rgba(68, 40, 31, 0.55);
-  text-align: center;
+  margin-top: 12px;
+  font-size: var(--fs-caption);
+  color: rgba(68, 40, 31, 0.58);
 }
 
 .flowroll-detail-cta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 13px 28px;
+  gap: 10px;
+  padding: 16px 32px;
   border-radius: 999px;
   background-color: var(--color-orange);
   color: var(--color-ivory);
-  font-size: 0.92rem;
-  font-weight: 600;
-  transition: background-color 0.25s ease, transform 0.25s var(--ease-out-expo);
+  font-size: clamp(0.9rem, 0.85vw, 1rem);
+  font-weight: 500;
+  transition: background-color 0.25s ease, transform 0.4s var(--ease-soft);
 }
 
 .flowroll-detail-cta:hover {
@@ -386,21 +397,33 @@
 }
 
 @media (max-width: 1024px) {
+  .flowroll-header {
+    max-width: 100%;
+  }
   .flowroll-stage {
     grid-template-columns: 1fr;
     gap: 28px;
   }
   .flowroll-center {
     order: -1;
-    min-height: 320px;
+    min-height: 300px;
   }
-  .flowroll-features-col {
-    gap: 16px;
+  .flowroll-product-btn {
+    width: min(100%, 640px);
+  }
+  .flowroll-ring {
+    width: 92vw;
+    height: 92vw;
   }
 }
 
 @media (max-width: 768px) {
   .flowroll-section {
-    padding: 88px 20px 100px;
+    padding-top: 96px;
+    padding-bottom: 80px;
+  }
+  .flowroll-bottom {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

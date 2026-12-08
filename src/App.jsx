@@ -8,6 +8,12 @@ import FooterSection from './components/FooterSection';
 import ProductPage from './components/ProductPage';
 import CartDrawer from './components/CartDrawer';
 import InfoModal from './components/InfoModal';
+import PixelTransition from './components/PixelTransition';
+import {
+  destroySmoothScroll,
+  initSmoothScroll,
+  scrollToSection,
+} from './utils/smoothScroll';
 
 export default function App() {
   const [currentView, setCurrentView] = useState('main'); // 'main' | 'shop'
@@ -16,62 +22,28 @@ export default function App() {
   const [modalKey, setModalKey] = useState(null);
   const [cartItems, setCartItems] = useState([]);
 
-  const [isOverHero, setIsOverHero] = useState(true);
-  const [isOverGreen, setIsOverGreen] = useState(false);
-
+  // one smooth-scroll engine for the whole app
   useEffect(() => {
-    if (currentView !== 'main') {
-      setIsOverHero(false);
-      setIsOverGreen(false);
-      return;
-    }
-
-    const onScroll = () => {
-      const heroEl = document.getElementById('hero');
-      const offlockEl = document.getElementById('offlock');
-      const headerMid = 40;
-
-      if (heroEl) {
-        const r = heroEl.getBoundingClientRect();
-        setIsOverHero(r.bottom > headerMid + 40);
-      }
-      if (offlockEl) {
-        const r = offlockEl.getBoundingClientRect();
-        setIsOverGreen(r.top <= headerMid && r.bottom >= headerMid);
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [currentView]);
+    initSmoothScroll();
+    return () => destroySmoothScroll();
+  }, []);
 
   const navigateToSection = (sectionId) => {
     if (currentView !== 'main') {
       setCurrentView('main');
-      setTimeout(() => {
-        const target = document.getElementById(sectionId);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      }, 60);
+      // wait for the main view to mount, then jump (no animation across views)
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => scrollToSection(sectionId, { immediate: true }))
+      );
       return;
     }
-
-    if (sectionId === 'hero') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    const el = document.getElementById(sectionId);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection(sectionId);
   };
 
   const openShop = (tab = 'flowroll') => {
     setShopTab(tab);
     setCurrentView('shop');
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    requestAnimationFrame(() => scrollToSection('top', { immediate: true }));
   };
 
   const handleAddToCart = (newItem) => {
@@ -79,9 +51,7 @@ export default function App() {
       const existing = prev.find((i) => i.id === newItem.id);
       if (existing) {
         return prev.map((i) =>
-          i.id === newItem.id
-            ? { ...i, quantity: i.quantity + newItem.quantity }
-            : i
+          i.id === newItem.id ? { ...i, quantity: i.quantity + newItem.quantity } : i
         );
       }
       return [...prev, newItem];
@@ -94,9 +64,7 @@ export default function App() {
       setCartItems((prev) => prev.filter((i) => i.id !== id));
       return;
     }
-    setCartItems((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, quantity: qty } : i))
-    );
+    setCartItems((prev) => prev.map((i) => (i.id === id ? { ...i, quantity: qty } : i)));
   };
 
   const totalCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
@@ -105,32 +73,31 @@ export default function App() {
     <>
       <Header
         currentView={currentView}
-        isOverHero={isOverHero}
-        isOverGreen={isOverGreen}
         cartCount={totalCount}
         onNavigateSection={navigateToSection}
         onOpenShop={openShop}
         onOpenCart={() => setCartOpen(true)}
+        onBackMain={() => navigateToSection('hero')}
       />
 
       {currentView === 'main' ? (
         <main>
           <HeroSection onExploreClick={() => navigateToSection('flowroll')} />
           <FlowrollSection onOpenProduct={(tab) => openShop(tab)} />
-          <div
-            style={{
-              height: '96px',
-              background: 'linear-gradient(180deg, #faedd8 0%, #216a50 100%)',
-            }}
-            aria-hidden="true"
+          <PixelTransition
+            from="#faedd8"
+            to="#216a50"
+            topTheme="light"
+            bottomTheme="dark"
+            seed={11}
           />
           <OfflockSection onOpenProduct={(tab) => openShop(tab)} />
-          <div
-            style={{
-              height: '96px',
-              background: 'linear-gradient(180deg, #216a50 0%, #faedd8 100%)',
-            }}
-            aria-hidden="true"
+          <PixelTransition
+            from="#216a50"
+            to="#faedd8"
+            topTheme="dark"
+            bottomTheme="light"
+            seed={23}
           />
           <BrandSection />
           <FooterSection
@@ -144,7 +111,6 @@ export default function App() {
           <ProductPage
             activeTab={shopTab}
             onSwitchTab={setShopTab}
-            onBackMain={() => navigateToSection('hero')}
             onAddToCart={handleAddToCart}
             onGoExperience={() => navigateToSection('offlock')}
           />
@@ -161,9 +127,7 @@ export default function App() {
         items={cartItems}
         onClose={() => setCartOpen(false)}
         onUpdateQty={handleUpdateQty}
-        onRemove={(id) =>
-          setCartItems((prev) => prev.filter((i) => i.id !== id))
-        }
+        onRemove={(id) => setCartItems((prev) => prev.filter((i) => i.id !== id))}
         onClear={() => setCartItems([])}
       />
 

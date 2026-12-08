@@ -30,7 +30,7 @@ export default function CartDrawer({
           </button>
         </div>
 
-        <div className="cart-drawer__body">
+        <div className="cart-drawer__body" data-lenis-prevent>
           {checkedOut ? (
             <div className="cart-empty">
               <p>시연용 주문이 완료되었습니다.</p>

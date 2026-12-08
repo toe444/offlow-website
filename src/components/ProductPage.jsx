@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { ArrowLeft, Check, Film, Minus, Plus, RotateCw, ShoppingBag } from 'lucide-react';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { Check, Film, Minus, Plus, RotateCw, ShoppingBag } from 'lucide-react';
 import { FLOWROLL_SPECS } from '../data/content';
 import './ProductPage.css';
 
@@ -21,7 +22,14 @@ function OfflockOrbitViewer() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(el.clientWidth, el.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NeutralToneMapping;
     el.appendChild(renderer.domElement);
+
+    // PBR GLB needs an environment map to render faithfully (no extra meshes)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTexture;
+    pmrem.dispose();
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -29,13 +37,10 @@ function OfflockOrbitViewer() {
     controls.minDistance = 2.8;
     controls.maxDistance = 6.5;
 
-    scene.add(new THREE.AmbientLight('#faedd8', 1.55));
-    const key = new THREE.DirectionalLight('#fff5e6', 1.7);
+    scene.add(new THREE.AmbientLight('#ffffff', 0.15));
+    const key = new THREE.DirectionalLight('#ffffff', 1.0);
     key.position.set(4, 5, 5);
     scene.add(key);
-    const rim = new THREE.DirectionalLight('#dc5838', 0.65);
-    rim.position.set(-4, 2, -3);
-    scene.add(rim);
 
     const loader = new GLTFLoader();
     loader.load('/OFFLOCK.glb', (gltf) => {
@@ -69,6 +74,7 @@ function OfflockOrbitViewer() {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
       controls.dispose();
+      envTexture.dispose();
       renderer.dispose();
       if (el.contains(renderer.domElement)) el.removeChild(renderer.domElement);
     };
@@ -113,7 +119,6 @@ const FLOWROLL_DETAILS = [
 export default function ProductPage({
   activeTab,
   onSwitchTab,
-  onBackMain,
   onAddToCart,
   onGoExperience,
 }) {
@@ -127,15 +132,10 @@ export default function ProductPage({
   };
 
   return (
-    <main className="product-page">
+    <main className="product-page" data-nav-theme="light">
       <div className="product-page__container">
-        {/* Top Bar */}
+        {/* Top Bar (back button now lives in the header) */}
         <div className="product-page__topbar">
-          <button type="button" className="product-back-btn" onClick={onBackMain}>
-            <ArrowLeft size={16} />
-            <span>메인으로 돌아가기</span>
-          </button>
-
           <div className="product-switcher" role="tablist">
             <button
               type="button"

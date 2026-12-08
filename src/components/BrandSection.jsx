@@ -1,10 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
-import {
-  BRAND_COLORS,
-  LIFESTYLE_SCENES,
-  PHILOSOPHY_BLOCKS,
-} from '../data/content';
+import { BRAND_COLORS, LIFESTYLE_SCENES } from '../data/content';
+import Logo from './Logo';
 import './BrandSection.css';
 
 const STORY_LINES = [
@@ -16,38 +12,13 @@ const STORY_LINES = [
   '우리는 기술과 감각적인 디자인을 통해 하루의 끝을 자연스러운 휴식으로 전환합니다.',
 ];
 
-function PhilosophyIcon({ type }) {
-  if (type === 'disconnect') {
-    return (
-      <svg className="philo-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.4">
-        <circle cx="24" cy="24" r="16" strokeDasharray="72 28" />
-        <line x1="24" y1="6" x2="24" y2="18" />
-      </svg>
-    );
-  }
-  if (type === 'unwind') {
-    return (
-      <svg className="philo-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.4">
-        <path d="M6 18 C 14 10, 22 26, 30 18 C 36 12, 40 18, 42 20" />
-        <path d="M6 28 C 14 20, 22 36, 30 28 C 36 22, 40 28, 42 30" />
-      </svg>
-    );
-  }
-  return (
-    <svg className="philo-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.4">
-      <circle cx="24" cy="26" r="10" />
-      <path d="M8 36 H40" />
-      <path d="M24 8 V12 M12 14 L15 17 M36 14 L33 17" />
-    </svg>
-  );
-}
-
 export default function BrandSection() {
   const storyRef = useRef(null);
   const stripRef = useRef(null);
   const [storyVisible, setStoryVisible] = useState(false);
   const [parallaxY, setParallaxY] = useState(0);
-  const [stripPaused, setStripPaused] = useState(false);
+  const [stripHover, setStripHover] = useState(false);
+  const [stripFocus, setStripFocus] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const dragState = useRef({ startX: 0, scrollLeft: 0 });
 
@@ -64,34 +35,34 @@ export default function BrandSection() {
     return () => io.disconnect();
   }, []);
 
-  // Subtle parallax on story visual
+  // Story image drifts slower than the text for a subtle depth
   useEffect(() => {
     const onScroll = () => {
       if (!storyRef.current) return;
       const rect = storyRef.current.getBoundingClientRect();
-      const offset = Math.max(-40, Math.min(40, rect.top * -0.06));
-      setParallaxY(offset);
+      setParallaxY(Math.max(-50, Math.min(50, rect.top * -0.07)));
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Auto horizontal drift for lifestyle strip
+  // Slow auto drift. Pauses on hover / keyboard focus / drag, and is
+  // disabled entirely for users who prefer reduced motion.
   useEffect(() => {
-    if (stripPaused || isDragging) return;
     const el = stripRef.current;
     if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || stripHover || stripFocus || isDragging) return;
     let raf = 0;
     const tick = () => {
-      el.scrollLeft += 0.55;
-      if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 2) {
-        el.scrollLeft = 0;
-      }
+      el.scrollLeft += 0.6;
+      // the scene list is rendered twice, so wrap seamlessly at the midpoint
+      if (el.scrollLeft >= el.scrollWidth / 2) el.scrollLeft -= el.scrollWidth / 2;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [stripPaused, isDragging]);
+  }, [stripHover, stripFocus, isDragging]);
 
   const onStripMouseDown = (e) => {
     if (!stripRef.current) return;
@@ -106,19 +77,18 @@ export default function BrandSection() {
     if (!isDragging || !stripRef.current) return;
     e.preventDefault();
     const x = e.pageX - stripRef.current.offsetLeft;
-    const walk = (x - dragState.current.startX) * 1.4;
-    stripRef.current.scrollLeft = dragState.current.scrollLeft - walk;
+    stripRef.current.scrollLeft = dragState.current.scrollLeft - (x - dragState.current.startX) * 1.4;
   };
 
   const stopDragging = () => setIsDragging(false);
 
   return (
-    <section id="brand" className="brand-section">
-      {/* 04-1. Brand Story */}
+    <section id="brand" className="brand-section" data-nav-theme="light">
+      {/* Brand Story */}
       <div ref={storyRef} className="brand-block brand-story">
-        <div className="brand-container brand-story__grid">
+        <div className="brand-grid">
           <div className="brand-story__copy">
-            <p className="brand-eyebrow">04-1 · BRAND STORY</p>
+            <p className="eyebrow brand-eyebrow">BRAND STORY</p>
             <h2 className="brand-story__title">
               더 많은 연결보다,
               <br />
@@ -144,16 +114,9 @@ export default function BrandSection() {
             </div>
           </div>
 
-          <div
-            className="brand-story__visual"
-            style={{ transform: `translateY(${parallaxY}px)` }}
-          >
+          <div className="brand-story__visual" style={{ transform: `translateY(${parallaxY}px)` }}>
             <div className="brand-story__frame">
-              <img
-                src="/FLOWROLL.png"
-                alt="따뜻한 분위기의 FLOWROLL"
-                className="brand-story__img"
-              />
+              <img src="/FLOWROLL.png" alt="따뜻한 분위기의 FLOWROLL" className="brand-story__img" />
               <span className="brand-story__caption">
                 Warm bedroom mood · 추후 라이프스타일 사진 교체 가능 영역
               </span>
@@ -162,65 +125,16 @@ export default function BrandSection() {
         </div>
       </div>
 
-      {/* 04-2. Brand Philosophy (Ref 5 CASA MOMO Philosophy) */}
-      <div className="brand-block brand-philosophy">
-        <div className="brand-container">
-          <p className="brand-eyebrow">04-2 · BRAND PHILOSOPHY</p>
-          <h2 className="brand-title">우리가 생각하는 휴식</h2>
-          <p className="brand-subtitle">
-            휴식은 잠드는 순간부터 시작되는 것이 아니라, 잠들기 전 환경을 바꾸는 순간부터 시작됩니다.
-          </p>
-
-          <div className="philo-grid">
-            {PHILOSOPHY_BLOCKS.map((block) => (
-              <article
-                key={block.number}
-                className="philo-card"
-                style={{
-                  backgroundColor: block.bg,
-                  color: block.text,
-                }}
-              >
-                <div className="philo-card__top">
-                  <PhilosophyIcon type={block.iconType} />
-                  <span className="philo-card__num">{block.number}</span>
-                </div>
-
-                <div className="philo-card__bottom">
-                  <h3 className="philo-card__title">
-                    {block.number} — {block.title}
-                  </h3>
-                  <p className="philo-card__sub">{block.subtitle}</p>
-                  <p className="philo-card__desc">{block.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 04-3. Brand Lifestyle (Ref 2 KENSHO Strip) */}
+      {/* Brand Lifestyle (horizontal film strip) */}
       <div className="brand-block brand-lifestyle">
-        <div className="brand-container">
-          <div className="lifestyle-head">
-            <div>
-              <p className="brand-eyebrow">04-3 · BRAND LIFESTYLE</p>
-              <h2 className="brand-title">디지털 웰니스, 나에게 돌아오는 시간.</h2>
-              <p className="brand-subtitle">
-                OFFLOW가 제안하는 디지털 웰니스는 기술을 완전히 멀리하는 것이 아닙니다.
-                <br />
-                필요한 순간에는 연결되고, 쉬어야 할 순간에는 자연스럽게 연결을 내려놓는 균형 있는 라이프스타일입니다.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="lifestyle-pause-btn"
-              onClick={() => setStripPaused((p) => !p)}
-            >
-              {stripPaused ? <Play size={14} /> : <Pause size={14} />}
-              <span>{stripPaused ? '스트립 재생' : '스트립 일시정지'}</span>
-            </button>
-          </div>
+        <div className="brand-lifestyle__head">
+          <p className="eyebrow brand-eyebrow">BRAND LIFESTYLE</p>
+          <h2 className="brand-title">디지털 웰니스, 나에게 돌아오는 시간.</h2>
+          <p className="brand-lead">
+            OFFLOW가 제안하는 디지털 웰니스는 기술을 완전히 멀리하는 것이 아닙니다.
+            <br />
+            필요한 순간에는 연결되고, 쉬어야 할 순간에는 자연스럽게 연결을 내려놓는 균형 있는 라이프스타일입니다.
+          </p>
         </div>
 
         <div className="lifestyle-stage">
@@ -231,45 +145,44 @@ export default function BrandSection() {
           <div
             ref={stripRef}
             className={`lifestyle-strip ${isDragging ? 'is-dragging' : ''}`}
+            tabIndex={0}
+            aria-label="라이프스타일 이미지 스트립 (드래그 또는 가로 스크롤로 탐색)"
+            onMouseEnter={() => setStripHover(true)}
+            onMouseLeave={() => {
+              setStripHover(false);
+              stopDragging();
+            }}
+            onFocus={() => setStripFocus(true)}
+            onBlur={() => setStripFocus(false)}
             onMouseDown={onStripMouseDown}
             onMouseMove={onStripMouseMove}
             onMouseUp={stopDragging}
-            onMouseLeave={stopDragging}
           >
             {[...LIFESTYLE_SCENES, ...LIFESTYLE_SCENES].map((scene, idx) => (
               <figure key={`${scene.id}-${idx}`} className="lifestyle-card">
                 <div
                   className="lifestyle-card__media"
-                  style={{
-                    backgroundColor: scene.tone,
-                    color: scene.accent,
-                  }}
+                  style={{ backgroundColor: scene.tone, color: scene.accent }}
                 >
                   {scene.image ? (
-                    <img src={scene.image} alt={scene.sceneLabel} />
+                    <img src={scene.image} alt={scene.sceneLabel} draggable="false" />
                   ) : (
-                    <span className="lifestyle-card__placeholder">
-                      {scene.sceneLabel}
-                    </span>
+                    <span className="lifestyle-card__placeholder">{scene.sceneLabel}</span>
                   )}
                 </div>
-                <figcaption className="lifestyle-card__caption">
-                  {scene.caption}
-                </figcaption>
+                <figcaption className="lifestyle-card__caption">{scene.caption}</figcaption>
               </figure>
             ))}
           </div>
         </div>
       </div>
 
-      {/* 04-4. Design Identity */}
+      {/* Design Identity */}
       <div className="brand-block brand-identity">
-        <div className="brand-container">
-          <p className="brand-eyebrow">04-4 · DESIGN IDENTITY</p>
-          <h2 className="brand-title">
-            기능이 형태를 만들고, 형태가 편안함을 전달합니다.
-          </h2>
-          <p className="brand-subtitle">
+        <div className="brand-wide">
+          <p className="eyebrow brand-eyebrow">DESIGN IDENTITY</p>
+          <h2 className="brand-statement">기능이 형태를 만들고, 형태가 편안함을 전달합니다.</h2>
+          <p className="brand-lead">
             OFFLOW는 기술적인 기능을 일상 속에 자연스럽게 녹여냅니다.
             <br />
             부드러운 곡선과 촉각적인 소재, 따뜻한 레트로 컬러를 통해 스마트 제품에서도 아날로그적인 편안함을 느낄 수 있도록 디자인합니다.
@@ -298,9 +211,7 @@ export default function BrandSection() {
                   className="identity-crop-tactile"
                 />
               </div>
-              <h3 className="identity-item__title">
-                Tactile Minimalism — 택타일 미니멀리즘
-              </h3>
+              <h3 className="identity-item__title">Tactile Minimalism — 택타일 미니멀리즘</h3>
               <p className="identity-item__desc">
                 간결한 형태 속에서 소재의 질감과 손끝으로 느껴지는 조작 경험을 중요하게 생각합니다.
               </p>
@@ -323,47 +234,42 @@ export default function BrandSection() {
         </div>
       </div>
 
-      {/* 04-5. Brand Colors (Ref 5 Color Blocks) */}
+      {/* Brand Color: four full-width blocks */}
       <div className="brand-block brand-colors">
-        <div className="brand-container">
-          <p className="brand-eyebrow">04-5 · BRAND COLOR</p>
-          <h2 className="brand-title">휴식의 온도를 담은 색.</h2>
-          <p className="brand-subtitle">
+        <div className="brand-wide">
+          <p className="eyebrow brand-eyebrow">COLOR SYSTEM</p>
+          <h2 className="brand-display">BRAND COLOR</h2>
+          <p className="brand-lead">
             자연의 안정감과 오래된 아날로그 오브제에서 느껴지는 따뜻함을 OFFLOW만의 컬러로 표현했습니다.
           </p>
+        </div>
 
-          <div className="color-blocks">
-            {BRAND_COLORS.map((col) => (
-              <div
-                key={col.name}
-                className="color-block"
-                style={{
-                  backgroundColor: col.hex,
-                  color: col.textColor,
-                }}
-              >
-                <div className="color-block__top">
-                  <span className="color-block__name">{col.name}</span>
-                  <span className="color-block__hex">{col.hex}</span>
-                </div>
-                <div className="color-block__bottom">
-                  <p className="color-block__korean">{col.korean}</p>
-                  <p className="color-block__meaning">{col.meaning}</p>
-                </div>
+        <div className="color-blocks">
+          {BRAND_COLORS.map((col) => (
+            <div
+              key={col.name}
+              className="color-block"
+              tabIndex={0}
+              style={{ backgroundColor: col.hex, color: col.textColor }}
+            >
+              <div className="color-block__top">
+                <span className="color-block__name">{col.name}</span>
+                <span className="color-block__hex">{col.hex}</span>
               </div>
-            ))}
-          </div>
+              <p className="color-block__meaning">{col.meaning}</p>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* 04-6. Brand Logo */}
+      {/* Brand Logo */}
       <div className="brand-block brand-logo-section">
-        <div className="brand-container brand-logo-grid">
+        <div className="brand-grid brand-grid--logo">
           <div className="brand-logo-copy">
-            <p className="brand-eyebrow">04-6 · BRAND LOGO</p>
-            <h2 className="brand-title">OFF + FLOW</h2>
+            <p className="eyebrow brand-eyebrow">BRAND LOGO</p>
+            <h2 className="brand-display brand-display--sm">OFF + FLOW</h2>
             <p className="brand-logo-lead">연결을 끊고, 자연스러운 휴식으로.</p>
-            <p className="brand-subtitle">
+            <p className="brand-lead">
               유기적으로 이어지는 로고의 곡선은 긴장이 풀리고 자연스럽게 휴식으로 전환되는 흐름을 표현합니다.
               <br />
               로고를 감싸는 둥근 직사각형은 불빛이 꺼진 방과 외부의 자극으로부터 벗어난 편안한 공간을 상징합니다.
@@ -371,13 +277,7 @@ export default function BrandSection() {
           </div>
 
           <div className="brand-logo-showcase">
-            <span className="offlow-logo-wrap brand-logo-showcase__box">
-              <img
-                src="/OFFLOW_Logo.png.png"
-                alt="OFFLOW 공식 브랜드 로고"
-                className="offlow-logo-img"
-              />
-            </span>
+            <Logo className="brand-logo-showcase__logo" alt="OFFLOW 공식 브랜드 로고" />
           </div>
         </div>
       </div>

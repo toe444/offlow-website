@@ -81,6 +81,7 @@ export default function FlowrollSection({ onOpenProduct }) {
     <section
       id="flowroll"
       ref={sectionRef}
+      data-nav-theme="light"
       className={`flowroll-section ${inView ? 'is-visible' : ''}`}
     >
       <div className="flowroll-section__container">

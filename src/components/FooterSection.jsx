@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Logo from './Logo';
 import './FooterSection.css';
 
 export default function FooterSection({
@@ -25,28 +26,21 @@ export default function FooterSection({
   return (
     <footer
       ref={footerRef}
+      data-nav-theme="light"
       className={`site-footer ${visible ? 'is-visible' : ''}`}
     >
+      {/* Closing scene: oversized slogan fills the screen */}
       <div className="site-footer__top">
-        <div className="site-footer__message">
-          <p className="site-footer__headline">
-            오늘의 연결은 여기까지.
-            <br />
-            이제, 나를 위한 시간.
-          </p>
-          <p className="site-footer__slogan">Less Screen, More Dream.</p>
-        </div>
+        <h2 className="site-footer__mega" aria-label="Less Screen, More Dream.">
+          <span className="site-footer__mega-line">Less Screen,</span>
+          <span className="site-footer__mega-line site-footer__mega-line--accent">More Dream.</span>
+        </h2>
 
-        <div className="site-footer__mega-logo">
-          <span className="offlow-logo-wrap site-footer__mega-box">
-            <img
-              src="/OFFLOW_Logo.png.png"
-              alt="OFFLOW 공식 로고"
-              className="offlow-logo-img"
-            />
-          </span>
+        <div className="site-footer__mark">
+          <Logo className="site-footer__logo" alt="OFFLOW 공식 로고" />
         </div>
       </div>
+
 
       {/* 4-column Menu with thin vertical dividers (Ref 1 KENSHO) */}
       <div className="site-footer__columns">

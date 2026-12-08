@@ -1,63 +1,71 @@
 .offlock-section {
   position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-green);
   color: var(--color-ivory);
-  padding: 130px 40px 140px;
+  padding: clamp(96px, 11svh, 150px) var(--gutter) clamp(48px, 7svh, 96px);
   overflow: hidden;
 }
 
 .offlock-section__container {
-  max-width: 1360px;
-  margin: 0 auto;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
+/* ---------- Header ---------- */
 .offlock-header {
-  max-width: 480px;
-  margin-bottom: 24px;
+  max-width: min(760px, 60vw);
+  margin-bottom: clamp(4px, 1svh, 16px);
 }
 
 .offlock-header__eyebrow {
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--color-orange);
-  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.05vw, 1.375rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-mint);
+  margin-bottom: 12px;
 }
 
 .offlock-header__title {
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.08;
-  margin-bottom: 14px;
+  font-family: var(--font-pixel);
+  font-size: var(--fs-product);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  margin-bottom: clamp(14px, 1.6vw, 28px);
+  color: var(--color-ivory);
 }
 
 .offlock-header__lead {
-  font-size: 1.08rem;
-  font-weight: 600;
-  margin-bottom: 6px;
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1.4;
+  margin-bottom: 8px;
 }
 
 .offlock-header__sub {
-  font-size: 0.92rem;
+  font-size: var(--fs-body);
   color: var(--color-ivory-muted);
   line-height: 1.65;
 }
 
-/* 3D Interactive Stage */
+/* ---------- 3D stage: wide, model as the hero element ---------- */
 .offlock-stage {
   display: grid;
-  grid-template-columns: 240px 1fr 240px;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 2.2fr) minmax(240px, 1fr);
   align-items: center;
-  gap: 20px;
-  min-height: 540px;
-  margin: 10px 0 16px;
+  gap: clamp(16px, 2.4vw, 48px);
+  flex: 1;
 }
 
 .offlock-viewer {
   position: relative;
-  height: 540px;
+  height: clamp(560px, 88svh, 980px);
   width: 100%;
 }
 
@@ -66,21 +74,25 @@
   height: 100%;
 }
 
+.offlock-canvas-mount canvas {
+  display: block;
+  touch-action: pan-y;
+}
+
 .offlock-power-callout {
   position: absolute;
-  top: 34%;
-  left: 52%;
-  transform: translate(28px, -50%);
+  top: 36%;
+  left: 62%;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
+  gap: 12px;
+  padding: 12px 20px;
   border-radius: 999px;
   background-color: rgba(250, 237, 216, 0.14);
-  border: 1px solid rgba(250, 237, 216, 0.35);
+  border: 1px solid rgba(250, 237, 216, 0.38);
   backdrop-filter: blur(8px);
   color: var(--color-ivory);
-  font-size: 0.84rem;
+  font-size: clamp(0.95rem, 0.95vw, 1.125rem);
   font-weight: 500;
   white-space: nowrap;
   animation: calloutNudge 2.2s infinite ease-in-out;
@@ -93,9 +105,9 @@
 }
 
 .offlock-power-callout__arrow {
-  color: var(--color-orange);
+  color: var(--color-mint);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.15em;
 }
 
 .offlock-power-callout:hover .offlock-power-callout__arrow {
@@ -104,31 +116,32 @@
 
 @keyframes calloutNudge {
   0%, 100% {
-    transform: translate(28px, -50%);
+    transform: translateX(0);
   }
   50% {
-    transform: translate(36px, -50%);
+    transform: translateX(8px);
   }
 }
 
 .offlock-hover-pill {
   position: absolute;
-  bottom: 18px;
+  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 5px 14px;
+  padding: 6px 16px;
   border-radius: 999px;
-  background-color: rgba(68, 40, 31, 0.86);
+  background-color: rgba(68, 40, 31, 0.88);
   color: var(--color-ivory);
-  font-size: 0.76rem;
+  font-size: var(--fs-label);
   font-weight: 500;
   pointer-events: none;
 }
 
+/* ---------- Guides ---------- */
 .offlock-guide {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: clamp(20px, 3svh, 36px);
   opacity: 0;
   transform: translateY(14px);
   pointer-events: none;
@@ -143,21 +156,22 @@
 
 .offlock-guide__block {
   border-top: 1px solid var(--color-ivory-soft);
-  padding-top: 12px;
+  padding-top: 16px;
 }
 
 .offlock-guide__tag {
   display: inline-block;
   font-family: var(--font-display);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  color: var(--color-orange);
-  margin-bottom: 5px;
+  font-size: clamp(1rem, 1vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-mint);
+  margin-bottom: 8px;
 }
 
 .offlock-guide__block p {
-  font-size: 0.86rem;
-  color: var(--color-ivory-muted);
+  font-size: clamp(1rem, 1vw, 1.2rem);
+  color: var(--color-ivory);
   line-height: 1.55;
 }
 
@@ -165,13 +179,14 @@
 .offlock-ctrl-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
+  gap: 8px;
+  padding: 10px 18px;
   border-radius: 999px;
-  border: 1px solid rgba(250, 237, 216, 0.3);
+  border: 1px solid rgba(250, 237, 216, 0.34);
   background-color: rgba(250, 237, 216, 0.08);
   color: var(--color-ivory);
-  font-size: 0.78rem;
+  font-size: var(--fs-label);
+  font-weight: 500;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -184,57 +199,26 @@
 .offlock-quick-pad {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .offlock-stage-footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding-top: 20px;
-  border-top: 1px solid var(--color-ivory-soft);
-}
-
-.offlock-stage-controls {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.offlock-subtle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(250, 237, 216, 0.25);
-  font-size: 0.76rem;
-  color: var(--color-ivory-muted);
-}
-
-.offlock-subtle-btn:hover {
-  color: var(--color-ivory);
-  border-color: var(--color-ivory);
-}
-
-.offlock-sim-note {
-  font-size: 0.76rem;
-  color: rgba(250, 237, 216, 0.58);
+  justify-content: flex-end;
+  padding-top: clamp(16px, 2svh, 28px);
 }
 
 .offlock-detail-cta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 13px 26px;
+  gap: 10px;
+  padding: 16px 32px;
   border-radius: 999px;
   background-color: var(--color-orange);
   color: var(--color-ivory);
-  font-size: 0.9rem;
-  font-weight: 600;
-  transition: background-color 0.25s ease, transform 0.25s var(--ease-out-expo);
+  font-size: clamp(0.9rem, 0.85vw, 1rem);
+  font-weight: 500;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.4s var(--ease-soft);
 }
 
 .offlock-detail-cta:hover {
@@ -243,221 +227,15 @@
   transform: translateY(-2px);
 }
 
-/* Digital Detox Challenge */
-.detox-challenge {
-  margin-top: 120px;
-  padding-top: 90px;
-  border-top: 1px solid var(--color-ivory-soft);
-}
-
-.detox-challenge__intro {
-  max-width: 620px;
-  margin-bottom: 48px;
-}
-
-.detox-challenge__eyebrow {
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  color: var(--color-orange);
-  margin-bottom: 10px;
-}
-
-.detox-challenge__title {
-  font-size: clamp(1.7rem, 2.8vw, 2.4rem);
-  font-weight: 600;
-  line-height: 1.25;
-  margin-bottom: 14px;
-}
-
-.detox-challenge__desc {
-  font-size: 0.96rem;
-  color: var(--color-ivory-muted);
-  line-height: 1.7;
-}
-
-.detox-tracker {
-  padding: 32px;
-  border: 1px solid var(--color-ivory-soft);
-  background-color: rgba(250, 237, 216, 0.04);
-  margin-bottom: 48px;
-}
-
-.detox-tracker__head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
-.detox-tracker__count {
-  font-family: var(--font-display);
-  font-size: 2.2rem;
-  font-weight: 700;
-  color: var(--color-ivory);
-}
-
-.detox-tracker__count small {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--color-ivory-muted);
-}
-
-.detox-tracker__sub {
-  font-size: 0.86rem;
-  color: var(--color-ivory-muted);
-  margin-top: 4px;
-}
-
-.detox-friend-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 15px;
-  border-radius: 999px;
-  border: 1px solid rgba(250, 237, 216, 0.32);
-  font-size: 0.8rem;
-  color: var(--color-ivory);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.detox-friend-toggle.is-active,
-.detox-friend-toggle:hover {
-  background-color: var(--color-orange);
-  border-color: var(--color-orange);
-}
-
-.detox-grid {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 10px;
-}
-
-.detox-day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 12px 6px;
-  border: 1px solid rgba(250, 237, 216, 0.16);
-  transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
-}
-
-.detox-day.is-done {
-  background-color: rgba(250, 237, 216, 0.12);
-  border-color: rgba(250, 237, 216, 0.48);
-}
-
-.detox-day.is-done.is-milestone {
-  background-color: rgba(220, 88, 56, 0.24);
-  border-color: var(--color-orange);
-}
-
-.detox-day__icon {
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-ivory);
-}
-
-.detox-day.is-done.is-milestone .detox-day__icon {
-  color: var(--color-orange);
-}
-
-.detox-day__empty-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1px solid rgba(250, 237, 216, 0.35);
-}
-
-.detox-day__num {
-  font-family: var(--font-display);
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
-  color: var(--color-ivory-muted);
-}
-
-.detox-friends-bar {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--color-ivory-soft);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-}
-
-.detox-friend-item span {
-  display: block;
-  font-size: 0.8rem;
-  color: var(--color-ivory-muted);
-  margin-bottom: 6px;
-}
-
-.detox-friend-track {
-  height: 7px;
-  background-color: rgba(250, 237, 216, 0.15);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.detox-friend-fill {
-  height: 100%;
-  background-color: var(--color-ivory);
-  border-radius: 999px;
-}
-
-.detox-friend-fill.is-friend {
-  background-color: var(--color-orange);
-}
-
-.detox-tracker__rule {
-  margin-top: 18px;
-  font-size: 0.76rem;
-  color: rgba(250, 237, 216, 0.62);
-}
-
-.detox-features {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 20px;
-}
-
-.detox-feature-item {
-  border-top: 1px solid var(--color-ivory-soft);
-  padding-top: 16px;
-}
-
-.detox-feature-item__num {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  color: var(--color-orange);
-  margin-bottom: 8px;
-}
-
-.detox-feature-item__title {
-  font-size: 0.98rem;
-  font-weight: 600;
-  margin-bottom: 6px;
-}
-
-.detox-feature-item__desc {
-  font-size: 0.82rem;
-  color: var(--color-ivory-muted);
-  line-height: 1.6;
-}
-
 @media (max-width: 1024px) {
+  .offlock-header {
+    max-width: 100%;
+  }
   .offlock-stage {
     grid-template-columns: 1fr;
   }
   .offlock-viewer {
-    height: 440px;
+    height: min(78svh, 620px);
     order: -1;
   }
   .offlock-power-callout {
@@ -467,25 +245,13 @@
     transform: translateX(-50%);
     animation: none;
   }
-  .detox-grid {
-    grid-template-columns: repeat(5, 1fr);
-  }
-  .detox-features {
-    grid-template-columns: repeat(2, 1fr);
+  .offlock-stage-footer {
+    justify-content: flex-start;
   }
 }
 
 @media (max-width: 768px) {
   .offlock-section {
-    padding: 88px 20px 100px;
-  }
-  .detox-tracker {
-    padding: 20px;
-  }
-  .detox-friends-bar {
-    grid-template-columns: 1fr;
-  }
-  .detox-features {
-    grid-template-columns: 1fr;
+    padding-top: 96px;
   }
 }

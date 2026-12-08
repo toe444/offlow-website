@@ -40,6 +40,7 @@ export default function InfoModal({ modalKey, onClose }) {
     <div className="demo-modal-backdrop" onClick={onClose}>
       <div
         className="demo-modal"
+        data-lenis-prevent
         style={{ textAlign: 'left', position: 'relative' }}
         onClick={(e) => e.stopPropagation()}
       >

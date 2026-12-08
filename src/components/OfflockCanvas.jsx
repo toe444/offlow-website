@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MASSAGE_LEVELS, SOUND_TRACKS } from '../data/content';
 
 const MENU_ITEMS = [
@@ -14,7 +15,7 @@ const MENU_ITEMS = [
 // Normalized model coordinates (after centering & scaling height to 2.85 units)
 // Front body surface sits near z = 0.441; recessed display sits at z = 0.422
 const MODEL_LAYOUT = {
-  screen: { x: -0.032, y: 0.545, z: 0.422, w: 1.30, h: 1.10 },
+  screen: { x: -0.052, y: 0.515, z: 0.424, w: 1.36, h: 1.04 },
   power: { x: -0.86, y: 0.42, z: 0.05, w: 0.24, h: 0.44, d: 0.28 },
   dial: { x: 0.88, y: 0.46, z: 0.02, w: 0.26, h: 0.58, d: 0.34 },
   dpadUp: { x: -0.032, y: -0.35, z: 0.46, w: 0.34, h: 0.24, d: 0.16 },
@@ -84,7 +85,7 @@ function drawRetroDisplay(canvas, state) {
   ctx.fillText(state.soundPlaying ? '♪ ON' : '♪ OFF', 24, 30);
 
   ctx.textAlign = 'right';
-  ctx.fillText(`D-${30 - state.challengeDays + 15}`, w - 24, 30);
+  ctx.fillText(`D-${30 - state.challengeDays}`, w - 24, 30);
 
   // Bottom Status Bar
   ctx.strokeStyle = 'rgba(250, 237, 216, 0.65)';
@@ -237,9 +238,19 @@ function drawRetroDisplay(canvas, state) {
       ctx.fillText(`${isSel ? (state.soundPlaying ? '▶ ' : '❚❚ ') : ''}${tr.label}`, w / 2, y);
     });
 
+    // volume bar (left / right buttons)
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.7)';
+    ctx.font = '12px "Silkscreen", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('VOL', 72, 286);
+    for (let i = 0; i < 10; i++) {
+      ctx.fillStyle = i < state.volume ? '#dc5838' : 'rgba(250, 237, 216, 0.22)';
+      ctx.fillRect(116 + i * 32, 276, 24, 14);
+    }
+    ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(250, 237, 216, 0.65)';
     ctx.font = '13px "Pretendard Variable", sans-serif';
-    ctx.fillText('측면 다이얼: 사운드 변경 · ● 재생/정지', w / 2, 308);
+    ctx.fillText('◀ ▶ 볼륨 · 다이얼 사운드 · ● 재생/정지', w / 2, 316);
   } else if (state.screen === 'detox') {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#dc5838';
@@ -267,56 +278,69 @@ function drawRetroDisplay(canvas, state) {
     ctx.font = '13px "Pretendard Variable", sans-serif';
     ctx.fillText('◀ ▶ 또는 ● 버튼으로 전환', w / 2, 306);
   } else if (state.screen === 'challenge') {
+    // LEADERBOARD (demo data, pixel style, inside the product display)
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillStyle = '#dc5838';
-    ctx.font = 'bold 16px "Pretendard Variable", sans-serif';
-    ctx.fillText('나의 챌린지', w / 2, 82);
+    ctx.font = 'bold 22px "Silkscreen", monospace';
+    ctx.fillText('RANKING', w / 2, 76);
 
+    // DEMO tag
+    ctx.strokeStyle = 'rgba(250, 237, 216, 0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(w - 96, 64, 58, 22);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.8)';
+    ctx.font = '11px "Silkscreen", monospace';
+    ctx.fillText('DEMO', w - 67, 76);
+
+    const rows = [
+      ['1', 'MINA', '21D'],
+      ['2', 'JUN', '18D'],
+      ['3', 'SOO', '16D'],
+    ];
+    rows.forEach(([rank, name, days], i) => {
+      const y = 124 + i * 36;
+      ctx.fillStyle = i === 0 ? '#dc5838' : '#faedd8';
+      ctx.font = '20px "Silkscreen", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(rank, 84, y);
+      ctx.fillText(name, 130, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(days, w - 84, y);
+    });
+
+    ctx.strokeStyle = 'rgba(250, 237, 216, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(72, 226);
+    ctx.lineTo(w - 72, 226);
+    ctx.stroke();
+
+    // user's own rank
+    ctx.strokeStyle = '#faedd8';
+    ctx.strokeRect(72, 242, w - 144, 38);
     ctx.fillStyle = '#faedd8';
-    ctx.font = 'bold 34px "Silkscreen", monospace';
-    ctx.fillText(`${state.challengeDays} / 30 DAYS`, w / 2, 132);
+    ctx.font = '20px "Silkscreen", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('YOU #7', 88, 262);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${state.challengeDays}D`, w - 88, 262);
 
-    // 30 mini pixel moons/stars grid (10 x 3)
-    const startX = 76;
-    const startY = 178;
-    const gapX = 38;
-    const gapY = 38;
-    for (let i = 0; i < 30; i++) {
-      const col = i % 10;
-      const row = Math.floor(i / 10);
-      const cx = startX + col * gapX;
-      const cy = startY + row * gapY;
-      if (i < state.challengeDays) {
-        ctx.fillStyle = i % 3 === 0 ? '#dc5838' : '#faedd8';
-        ctx.beginPath();
-        ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.strokeStyle = 'rgba(250, 237, 216, 0.32)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 7, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.75)';
+    ctx.font = '13px "Silkscreen", monospace';
+    ctx.fillText(`${state.challengeDays} / 30 DAYS  STREAK 5D`, w / 2, 302);
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.6)';
-    ctx.font = '13px "Pretendard Variable", sans-serif';
-    ctx.fillText('● 버튼으로 메뉴 복귀', w / 2, 312);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.55)';
+    ctx.font = '12px "Pretendard Variable", sans-serif';
+    ctx.fillText('● 홈으로 · 예시 데이터', w / 2, 324);
   }
 }
 
-export default function OfflockCanvas({
-  state,
-  viewMode,
-  floatPaused,
-  onAction,
-  onHoverHint,
-}) {
+export default function OfflockCanvas({ state, viewMode, onAction, onHoverHint }) {
   const mountRef = useRef(null);
   const stateRef = useRef(state);
   const viewModeRef = useRef(viewMode);
-  const floatPausedRef = useRef(floatPaused);
   const onActionRef = useRef(onAction);
   const onHoverHintRef = useRef(onHoverHint);
   const displayCanvasRef = useRef(null);
@@ -325,7 +349,6 @@ export default function OfflockCanvas({
 
   stateRef.current = state;
   viewModeRef.current = viewMode;
-  floatPausedRef.current = floatPaused;
   onActionRef.current = onAction;
   onHoverHintRef.current = onHoverHint;
 
@@ -339,6 +362,25 @@ export default function OfflockCanvas({
     }
   }, [state]);
 
+  // pixel / UI fonts load lazily: redraw the display once they are ready
+  useEffect(() => {
+    let alive = true;
+    Promise.all([
+      document.fonts.load('20px "Silkscreen"'),
+      document.fonts.load('bold 20px "Silkscreen"'),
+      document.fonts.load('16px "Pretendard Variable"'),
+    ])
+      .catch(() => {})
+      .then(() => {
+        if (!alive || !displayCanvasRef.current) return;
+        drawRetroDisplay(displayCanvasRef.current, stateRef.current);
+        if (screenTextureRef.current) screenTextureRef.current.needsUpdate = true;
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
@@ -350,31 +392,31 @@ export default function OfflockCanvas({
       0.1,
       50
     );
-    camera.position.set(0, 0.08, 6.2);
+    camera.position.set(0, 0.08, 5.6);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // render at >= 2x so fine details (speaker holes) stay crisp
+    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 2), 2.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    // neutral tone mapping keeps the original baked colours of the GLB
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.0;
     container.appendChild(renderer.domElement);
 
-    // Warm studio lighting
-    const ambient = new THREE.AmbientLight('#faedd8', 1.45);
-    scene.add(ambient);
+    // The GLB is a PBR material (metallicFactor 1 + normal map). Without an
+    // environment map metallic areas render dark/wrong and the normal-mapped
+    // speaker holes look distorted, so image-based lighting is required.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTexture;
+    scene.environmentIntensity = 1.0;
+    pmrem.dispose();
 
-    const keyLight = new THREE.DirectionalLight('#fff4e4', 1.8);
-    keyLight.position.set(3.5, 4.5, 5.0);
+    // gentle key light only (no extra fill/rim colour casts)
+    const keyLight = new THREE.DirectionalLight('#ffffff', 1.1);
+    keyLight.position.set(3.0, 4.0, 5.0);
     scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight('#dc5838', 0.75);
-    rimLight.position.set(-4.0, 2.0, -3.0);
-    scene.add(rimLight);
-
-    const fillLight = new THREE.DirectionalLight('#faedd8', 0.65);
-    fillLight.position.set(0, -3.5, 3.0);
-    scene.add(fillLight);
 
     // Root pivot for OFFLOCK
     const pivot = new THREE.Group();
@@ -418,19 +460,10 @@ export default function OfflockCanvas({
     );
     pivot.add(screenMesh);
 
-    // Visual Power Slider indicator (moves up/down on left side)
-    const sliderKnob = new THREE.Mesh(
-      new THREE.BoxGeometry(0.11, 0.14, 0.12),
-      new THREE.MeshStandardMaterial({
-        color: '#dc5838',
-        roughness: 0.35,
-        metalness: 0.1,
-      })
-    );
-    sliderKnob.position.set(MODEL_LAYOUT.power.x + 0.04, MODEL_LAYOUT.power.y, MODEL_LAYOUT.power.z);
-    pivot.add(sliderKnob);
-
-    // Interactive Hitboxes
+    // Interactive hitboxes (invisible: never rendered, raycast only).
+    // The GLB is one merged mesh, so buttons cannot be moved individually;
+    // clicks are mapped to part positions instead.
+    // (the earlier extra slider-knob mesh was removed so only the original model shows)
     const hitboxes = [];
     const addHitbox = (name, cfg) => {
       const mesh = new THREE.Mesh(
@@ -443,6 +476,7 @@ export default function OfflockCanvas({
         })
       );
       mesh.position.set(cfg.x, cfg.y, cfg.z);
+      mesh.visible = false;
       mesh.userData.controlName = name;
       pivot.add(mesh);
       hitboxes.push(mesh);
@@ -458,8 +492,21 @@ export default function OfflockCanvas({
 
     // Load OFFLOCK.glb
     const loader = new GLTFLoader();
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
     loader.load('/OFFLOCK.glb', (gltf) => {
       const model = gltf.scene;
+
+      // keep the original geometry/material/UV/normals; only sharpen sampling
+      model.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const m = obj.material;
+        ['map', 'normalMap', 'metalnessMap', 'roughnessMap'].forEach((k) => {
+          if (m[k]) {
+            m[k].anisotropy = maxAniso;
+            m[k].needsUpdate = true;
+          }
+        });
+      });
 
       // Measure raw bounding box
       const box = new THREE.Box3().setFromObject(model);
@@ -558,23 +605,23 @@ export default function OfflockCanvas({
       // Target rotation & zoom (Ref 6 oblique -> Ref 7 zoomed front)
       let targetRotY = 0.56; // Initial oblique showing left power slider
       let targetRotX = 0.08;
-      let targetCamZ = 6.2;
+      let targetCamZ = 5.6;
 
       if (s.powerOn) {
         if (vm === 'dial') {
           targetRotY = -0.62; // Show right orange dial
           targetRotX = 0.05;
-          targetCamZ = 5.4;
+          targetCamZ = 5.1;
         } else {
           targetRotY = 0;
           targetRotX = 0;
-          targetCamZ = 4.75; // Zoomed front view
+          targetCamZ = 4.55; // Zoomed front view
         }
       }
 
       // Subtle floating when idle
-      const floatY = floatPausedRef.current ? 0 : Math.sin(t * 1.15) * (s.powerOn ? 0.025 : 0.055);
-      const floatRot = floatPausedRef.current ? 0 : Math.sin(t * 0.7) * 0.025;
+      const floatY = Math.sin(t * 1.15) * (s.powerOn ? 0.025 : 0.055);
+      const floatRot = Math.sin(t * 0.7) * 0.025;
 
       // Tactile press pulse
       pulseRef.current *= 0.84;
@@ -587,10 +634,6 @@ export default function OfflockCanvas({
 
       camera.position.z += (targetCamZ - camera.position.z) * 0.07;
 
-      // Power slider knob animation
-      const targetKnobY = s.powerOn ? MODEL_LAYOUT.power.y + 0.1 : MODEL_LAYOUT.power.y - 0.1;
-      sliderKnob.position.y += (targetKnobY - sliderKnob.position.y) * 0.18;
-
       renderer.render(scene, camera);
     };
     animate();
@@ -601,6 +644,7 @@ export default function OfflockCanvas({
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('resize', onResize);
+      envTexture.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);

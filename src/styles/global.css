@@ -1,19 +1,38 @@
 :root {
   --color-green: #216a50;
+  --color-mint: #b8e6c4; /* lightened brand green for text on #216a50 */
   --color-ivory: #faedd8;
   --color-orange: #dc5838;
   --color-brown: #44281f;
-  --color-brown-muted: rgba(68, 40, 31, 0.72);
+  --color-brown-muted: rgba(68, 40, 31, 0.74);
   --color-brown-soft: rgba(68, 40, 31, 0.16);
-  --color-ivory-muted: rgba(250, 237, 216, 0.78);
-  --color-ivory-soft: rgba(250, 237, 216, 0.2);
+  --color-ivory-muted: rgba(250, 237, 216, 0.82);
+  --color-ivory-soft: rgba(250, 237, 216, 0.22);
 
   --font-sans: 'Pretendard Variable', Pretendard, 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-display: 'DM Sans', 'Pretendard Variable', Pretendard, sans-serif;
-  --font-pixel: 'Silkscreen', monospace;
+  --font-pixel: 'Silkscreen', 'Courier New', monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout: ~3.5vw side gutters (67px @1920), 12-column grid */
+  --gutter: clamp(20px, 3.5vw, 80px);
+  --grid-gap: clamp(16px, 1.6vw, 32px);
+
+  /* Type scale (values at 1920px in comments) */
+  --fs-mega: clamp(4.5rem, 12.5vw, 16rem); /* closing slogan ~240px */
+  --fs-display: clamp(2.8rem, 4.6vw, 6rem); /* section title ~88px */
+  --fs-product: clamp(2.8rem, 3.75vw, 5rem); /* product names ~72px */
+  --fs-statement: clamp(2.1rem, 3.1vw, 4rem); /* emphasis ~60px */
+  --fs-hero: clamp(2rem, 2.4vw, 3rem); /* hero slogan ~46px */
+  --fs-h2: clamp(1.8rem, 2.35vw, 3rem); /* section heading ~45px */
+  --fs-h3: clamp(1.35rem, 1.55vw, 2rem); /* feature title ~30px */
+  --fs-lead: clamp(1.1rem, 1.15vw, 1.5rem); /* ~22px */
+  --fs-body: clamp(1rem, 0.92vw, 1.125rem); /* ~17.7px */
+  --fs-nav: clamp(0.875rem, 0.8vw, 1rem); /* ~15px */
+  --fs-label: clamp(0.78rem, 0.7vw, 0.875rem); /* ~13.5px */
+  --fs-caption: clamp(0.75rem, 0.68vw, 0.875rem);
 }
 
 *,
@@ -25,7 +44,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   font-size: 16px;
   background-color: var(--color-ivory);
   color: var(--color-brown);
@@ -33,6 +51,8 @@ html {
 
 body {
   font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: 400;
   background-color: var(--color-ivory);
   color: var(--color-brown);
   line-height: 1.65;
@@ -44,6 +64,7 @@ body {
 
 button {
   font-family: inherit;
+  font-size: inherit;
   border: none;
   background: none;
   cursor: pointer;
@@ -61,7 +82,6 @@ video {
   max-width: 100%;
 }
 
-/* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -72,11 +92,28 @@ video {
   background: rgba(68, 40, 31, 0.25);
   border-radius: 3px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(68, 40, 31, 0.45);
+
+:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 3px;
 }
 
-/* Utility reveal classes */
+/* Shared label style: small uppercase English eyebrow */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* Shared section container: full-width with gutters */
+.wide {
+  width: 100%;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
 .reveal-up {
   opacity: 0;
   transform: translateY(28px);
@@ -87,20 +124,32 @@ video {
   transform: translateY(0);
 }
 
-/* Logo crop helper: OFFLOW_Logo.png.png has generous transparent padding around the centered badge */
-.offlow-logo-wrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+/* Logo: crops the transparent padding of the original PNG to the badge only.
+   Source file is untouched; ratio 777:195 is the badge's native ratio. */
+.logo-crop {
+  display: block;
   position: relative;
-}
-
-.offlow-logo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transform: scale(1.48);
+  overflow: hidden;
+  aspect-ratio: 777 / 195;
   pointer-events: none;
   user-select: none;
+}
+
+.logo-crop img {
+  position: absolute;
+  max-width: none;
+  width: calc(1134 / 777 * 100%);
+  height: auto;
+  left: calc(-179 / 777 * 100%);
+  top: calc(-470 / 195 * 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

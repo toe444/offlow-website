@@ -42,7 +42,7 @@ export default function HeroSection({ onExploreClick }) {
   };
 
   return (
-    <section id="hero" ref={sectionRef} className="hero-section">
+    <section id="hero" ref={sectionRef} className="hero-section" data-nav-theme="dark">
       <div
         className="hero-section__sticky"
         style={{

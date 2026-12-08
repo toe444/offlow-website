@@ -6,6 +6,15 @@ class SleepSoundEngine {
     this.lfo = null;
     this.isPlaying = false;
     this.currentType = 'rain';
+    this.volume = 6; // 0..10
+  }
+
+  /** level 0..10 */
+  setVolume(level) {
+    this.volume = Math.max(0, Math.min(10, level));
+    if (this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(this.volume * 0.05, this.ctx.currentTime, 0.05);
+    }
   }
 
   ensureContext() {
@@ -13,7 +22,7 @@ class SleepSoundEngine {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = 0.25;
+      this.masterGain.gain.value = this.volume * 0.05;
       this.masterGain.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {

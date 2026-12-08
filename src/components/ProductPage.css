@@ -1,19 +1,20 @@
 .product-page {
-  min-height: 100vh;
+  min-height: 100svh;
   background-color: var(--color-ivory);
   color: var(--color-brown);
-  padding: 106px 40px 100px;
+  padding: clamp(104px, 11svh, 140px) var(--gutter) 100px;
 }
 
 .product-page__container {
-  max-width: 1280px;
+  width: 100%;
+  max-width: 1760px;
   margin: 0 auto;
 }
 
 .product-page__topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 16px;
   padding-bottom: 24px;
@@ -65,7 +66,7 @@
 
 .product-gallery__stage {
   position: relative;
-  height: 480px;
+  height: clamp(480px, 74svh, 820px);
   background-color: #f3e3c9;
   border: 1px solid rgba(68, 40, 31, 0.12);
   display: flex;
@@ -150,13 +151,14 @@
 
 .product-info__title {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 3.2vw, 2.8rem);
-  font-weight: 600;
-  line-height: 1.1;
+  font-size: var(--fs-product);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 
 .product-info__subtitle {
-  font-size: 1.02rem;
+  font-size: var(--fs-lead);
   color: var(--color-brown-muted);
   margin-top: 4px;
 }
@@ -179,7 +181,7 @@
 }
 
 .product-info__desc {
-  font-size: 0.94rem;
+  font-size: var(--fs-body);
   line-height: 1.75;
   color: var(--color-brown-muted);
   padding-bottom: 22px;
