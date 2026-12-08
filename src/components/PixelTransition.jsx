@@ -65,6 +65,7 @@ export default function PixelTransition({
       if (!wrap) return;
       const rect = wrap.getBoundingClientRect();
       const vh = window.innerHeight || 1;
+      if (rect.bottom < 0 || rect.top > vh) return;
       // 0 when the band enters at the bottom, 1 when its top reaches 15% of viewport
       const p = Math.min(1, Math.max(0, (vh - rect.top) / (vh * 0.85)));
       const nodes = cellRefs.current;

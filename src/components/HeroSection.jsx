@@ -4,32 +4,55 @@ import './HeroSection.css';
 
 export default function HeroSection({ onExploreClick }) {
   const sectionRef = useRef(null);
+  const stickyRef = useRef(null);
   const videoRef = useRef(null);
+  const manualPauseRef = useRef(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
-  const [fadeProgress, setFadeProgress] = useState(0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (!sectionRef.current) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      if (!sectionRef.current || !stickyRef.current) return;
       const rect = sectionRef.current.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      // Start fading out after scrolling past 15% of hero
+      const inView = rect.bottom > 0 && rect.top < vh;
+
+      if (videoRef.current && !manualPauseRef.current) {
+        if (inView && videoRef.current.paused) {
+          videoRef.current.play().catch(() => {});
+        } else if (!inView && !videoRef.current.paused) {
+          videoRef.current.pause();
+        }
+      }
+
+      if (!inView) return;
       const raw = Math.max(0, Math.min(1, (-rect.top - vh * 0.1) / (vh * 0.85)));
-      setFadeProgress(raw);
+      stickyRef.current.style.opacity = String(1 - raw * 0.92);
+      stickyRef.current.style.transform = `scale(${1 + raw * 0.04})`;
+    };
+
+    const handleScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    update();
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const togglePlay = () => {
     if (!videoRef.current) return;
     if (videoRef.current.paused) {
+      manualPauseRef.current = false;
       videoRef.current.play();
       setIsPlaying(true);
     } else {
+      manualPauseRef.current = true;
       videoRef.current.pause();
       setIsPlaying(false);
     }
@@ -43,13 +66,7 @@ export default function HeroSection({ onExploreClick }) {
 
   return (
     <section id="hero" ref={sectionRef} className="hero-section" data-nav-theme="dark">
-      <div
-        className="hero-section__sticky"
-        style={{
-          opacity: 1 - fadeProgress * 0.92,
-          transform: `scale(${1 + fadeProgress * 0.04})`,
-        }}
-      >
+      <div ref={stickyRef} className="hero-section__sticky">
         <video
           ref={videoRef}
           className="hero-section__video"

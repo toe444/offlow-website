@@ -394,9 +394,12 @@ export default function OfflockCanvas({ state, viewMode, onAction, onHoverHint }
     );
     camera.position.set(0, 0.08, 5.6);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    // render at >= 2x so fine details (speaker holes) stay crisp
-    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio, 2), 2.5));
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     // neutral tone mapping keeps the original baked colours of the GLB
@@ -592,11 +595,16 @@ export default function OfflockCanvas({ state, viewMode, onAction, onHoverHint }
     };
     window.addEventListener('resize', onResize);
 
-    // Animation Loop
+    // Animation Loop — only render while the canvas is near/in the viewport
     let rafId = 0;
+    let isVisible = true;
     const clock = new THREE.Clock();
 
     const animate = () => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
       const s = stateRef.current;
@@ -636,9 +644,21 @@ export default function OfflockCanvas({ state, viewMode, onAction, onHoverHint }
 
       renderer.render(scene, camera);
     };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !rafId) {
+          animate();
+        }
+      },
+      { rootMargin: '150px 0px' }
+    );
+    io.observe(container);
     animate();
 
     return () => {
+      io.disconnect();
       cancelAnimationFrame(rafId);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);

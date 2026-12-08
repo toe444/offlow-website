@@ -14,9 +14,10 @@ const STORY_LINES = [
 
 export default function BrandSection() {
   const storyRef = useRef(null);
+  const visualRef = useRef(null);
   const stripRef = useRef(null);
   const [storyVisible, setStoryVisible] = useState(false);
-  const [parallaxY, setParallaxY] = useState(0);
+  const [stripInView, setStripInView] = useState(false);
   const [stripHover, setStripHover] = useState(false);
   const [stripFocus, setStripFocus] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -35,22 +36,44 @@ export default function BrandSection() {
     return () => io.disconnect();
   }, []);
 
-  // Story image drifts slower than the text for a subtle depth
-  useEffect(() => {
-    const onScroll = () => {
-      if (!storyRef.current) return;
-      const rect = storyRef.current.getBoundingClientRect();
-      setParallaxY(Math.max(-50, Math.min(50, rect.top * -0.07)));
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Slow auto drift. Pauses on hover / keyboard focus / drag, and is
-  // disabled entirely for users who prefer reduced motion.
+  // Only auto-scroll the lifestyle strip when it is actually in the viewport
   useEffect(() => {
     const el = stripRef.current;
     if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setStripInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Story image drifts slower than the text without triggering React re-renders
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      if (!storyRef.current || !visualRef.current) return;
+      const rect = storyRef.current.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      if (rect.bottom < 0 || rect.top > vh) return;
+      const y = Math.max(-50, Math.min(50, rect.top * -0.07));
+      visualRef.current.style.transform = `translateY(${y}px)`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  // Slow auto drift. Pauses offscreen, on hover/focus/drag, or reduced motion.
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el || !stripInView) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || stripHover || stripFocus || isDragging) return;
     let raf = 0;
@@ -62,7 +85,7 @@ export default function BrandSection() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [stripHover, stripFocus, isDragging]);
+  }, [stripInView, stripHover, stripFocus, isDragging]);
 
   const onStripMouseDown = (e) => {
     if (!stripRef.current) return;
@@ -114,7 +137,7 @@ export default function BrandSection() {
             </div>
           </div>
 
-          <div className="brand-story__visual" style={{ transform: `translateY(${parallaxY}px)` }}>
+          <div ref={visualRef} className="brand-story__visual">
             <div className="brand-story__frame">
               <img src="/FLOWROLL.png" alt="따뜻한 분위기의 FLOWROLL" className="brand-story__img" />
               <span className="brand-story__caption">
