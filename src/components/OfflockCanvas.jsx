@@ -2,296 +2,331 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { MASSAGE_LEVELS, SOUND_TRACKS } from '../data/content';
 
-const MENU_ITEMS = [
-  { id: 'temp', label: '온도 조절', short: 'TEMP' },
-  { id: 'massage', label: '에어셀 안마', short: 'MASSAGE' },
-  { id: 'sound', label: '백색소음', short: 'SOUND' },
-  { id: 'detox', label: '디톡스 모드', short: 'DETOX' },
-  { id: 'challenge', label: '나의 챌린지', short: 'CHALLENGE' },
+export const OFFLOCK_MENUS = [
+  { id: 'temp', label: 'TEMPERATURE' },
+  { id: 'massage', label: 'MASSAGE' },
+  { id: 'detox', label: 'DETOX' },
+  { id: 'challenge', label: 'CHALLENGE' },
+  { id: 'sound', label: 'WHITE NOISE' },
 ];
 
-// Normalized model coordinates (after centering & scaling height to 2.85 units)
-// Front body surface sits near z = 0.441; recessed display sits at z = 0.422
-const MODEL_LAYOUT = {
-  screen: { x: -0.052, y: 0.515, z: 0.424, w: 1.36, h: 1.04 },
-  power: { x: -0.86, y: 0.42, z: 0.05, w: 0.24, h: 0.44, d: 0.28 },
-  dial: { x: 0.88, y: 0.46, z: 0.02, w: 0.26, h: 0.58, d: 0.34 },
-  dpadUp: { x: -0.032, y: -0.35, z: 0.46, w: 0.34, h: 0.24, d: 0.16 },
-  dpadDown: { x: -0.032, y: -0.85, z: 0.46, w: 0.34, h: 0.24, d: 0.16 },
-  dpadLeft: { x: -0.302, y: -0.60, z: 0.46, w: 0.24, h: 0.34, d: 0.16 },
-  dpadRight: { x: 0.238, y: -0.60, z: 0.46, w: 0.24, h: 0.34, d: 0.16 },
-  dpadCenter: { x: -0.032, y: -0.60, z: 0.48, w: 0.32, h: 0.32, d: 0.18 },
-};
+export const NOISE_ITEMS = [
+  { id: 'rain', label: 'RAIN' },
+  { id: 'wave', label: 'WAVE' },
+  { id: 'wind', label: 'WIND' },
+  { id: 'white', label: 'WHITE NOISE' },
+];
 
-function drawRetroDisplay(canvas, state) {
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width;
-  const h = canvas.height;
+export const MASSAGE_LEVELS_EN = ['OFF', 'LOW', 'MED', 'HIGH'];
 
-  ctx.clearRect(0, 0, w, h);
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-  if (!state.powerOn) {
-    // Powered off dark glass
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#1a1918');
-    grad.addColorStop(1, '#11100f');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+function getCurrentDateString() {
+  const d = new Date();
+  const m = MONTHS[d.getMonth()];
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${m} ${day}`;
+}
 
-    ctx.strokeStyle = 'rgba(250, 237, 216, 0.06)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(8, 8, w - 16, h - 16);
-    return;
-  }
+function drawPixelIcon(ctx, id, cx, cy, scale, color) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
 
-  // Powered on retro dark charcoal LCD
-  ctx.fillStyle = '#252422';
-  ctx.fillRect(0, 0, w, h);
-
-  // Subtle scanline texture
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
-  for (let y = 0; y < h; y += 4) {
-    ctx.fillRect(0, y, w, 1);
-  }
-
-  // Boot screen
-  if (state.booting) {
+  if (id === 'temp') {
+    // Pixel thermometer
+    ctx.fillRect(-10, -44, 20, 56);
+    ctx.fillRect(-18, 4, 36, 36);
     ctx.fillStyle = '#dc5838';
-    const boxW = 240;
-    const boxH = 74;
-    ctx.beginPath();
-    ctx.roundRect((w - boxW) / 2, (h - boxH) / 2 - 10, boxW, boxH, 12);
-    ctx.fill();
-
-    ctx.fillStyle = '#faedd8';
-    ctx.font = 'bold 34px "DM Sans", sans-serif';
+    ctx.fillRect(-10, 12, 20, 20);
+    ctx.fillRect(-4, -22, 8, 36);
+  } else if (id === 'massage') {
+    // Pixel sleeping bed + Zzz (matches OFFLOCK UI.png)
+    ctx.fillRect(-46, 8, 92, 18);
+    ctx.fillRect(-46, -12, 24, 20);
+    ctx.fillRect(-14, -4, 56, 12);
+    ctx.font = '20px "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('OFFLOW', w / 2, h / 2 - 10);
+    ctx.fillText('Z', 16, -24);
+    ctx.font = '15px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('Z', 34, -38);
+  } else if (id === 'detox') {
+    // Pixel Bluetooth / Shield disconnect symbol
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(0, -40);
+    ctx.lineTo(0, 40);
+    ctx.lineTo(24, 18);
+    ctx.lineTo(-22, -18);
+    ctx.moveTo(-22, 18);
+    ctx.lineTo(24, -18);
+    ctx.lineTo(0, -40);
+    ctx.stroke();
+  } else if (id === 'challenge') {
+    // Pixel trophy (matches OFFLOCK UI.png)
+    ctx.fillRect(-26, -34, 52, 34);
+    ctx.fillRect(-38, -28, 12, 18);
+    ctx.fillRect(26, -28, 12, 18);
+    ctx.fillRect(-8, 0, 16, 22);
+    ctx.fillRect(-24, 22, 48, 12);
+  } else if (id === 'sound') {
+    // Pixel speaker + waves
+    ctx.fillRect(-38, -14, 18, 28);
+    ctx.beginPath();
+    ctx.moveTo(-20, -14);
+    ctx.lineTo(6, -34);
+    ctx.lineTo(6, 34);
+    ctx.lineTo(-20, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(18, -12, 6, 24);
+    ctx.fillRect(30, -24, 6, 48);
+  }
+  ctx.restore();
+}
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.72)';
-    ctx.font = '14px "Pretendard Variable", sans-serif';
-    ctx.fillText('Less Screen, More Dream.', w / 2, h / 2 + 56);
+function drawDisplay(canvas, state, animState) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width; // 1163
+  const h = canvas.height; // 1000
+
+  // Always start with pure black screen (OFF base)
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, w, h);
+
+  const opacity = animState.screenOpacity;
+  if (opacity <= 0.01) return;
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+
+  // Dark charcoal retro LCD background matching OFFLOCK UI.png
+  ctx.fillStyle = '#242321';
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle horizontal pixel scanlines
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.022)';
+  for (let y = 0; y < h; y += 8) {
+    ctx.fillRect(0, y, w, 2);
+  }
+
+  // Boot splash briefly on power on
+  if (state.booting) {
+    ctx.fillStyle = '#dc5838';
+    const bw = 500;
+    const bh = 160;
+    ctx.fillRect((w - bw) / 2, (h - bh) / 2 - 40, bw, bh);
+
+    ctx.fillStyle = '#faedd8';
+    ctx.font = '68px "Better VCR", "Silkscreen", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('OFFLOW', w / 2, h / 2 - 38);
+
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
+    ctx.font = '26px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('LESS SCREEN, MORE DREAM', w / 2, h / 2 + 108);
+    ctx.restore();
     return;
   }
 
-  // Top Status Bar (matches OFFLOCK UI.png)
+  // Top Status Bar (speaker status + D-day)
   ctx.fillStyle = '#faedd8';
-  ctx.font = '14px "Better VCR", "Silkscreen", monospace';
-  ctx.textAlign = 'left';
+  ctx.font = '32px "Better VCR", "Silkscreen", monospace';
   ctx.textBaseline = 'middle';
-  ctx.fillText(state.soundPlaying ? '♪ ON' : '♪ OFF', 24, 30);
+  ctx.textAlign = 'left';
+  ctx.fillText(state.soundPlaying ? 'SND ON' : 'SND OFF', 54, 72);
 
   ctx.textAlign = 'right';
-  ctx.fillText(`D-${30 - state.challengeDays}`, w - 24, 30);
+  ctx.fillText(`D-${Math.max(0, 30 - state.challengeDays)}`, w - 54, 72);
 
-  // Bottom Status Bar
-  ctx.strokeStyle = 'rgba(250, 237, 216, 0.65)';
-  ctx.lineWidth = 2;
+  // Bottom Status Bar (horizontal rule + current auto date + battery icon)
+  ctx.strokeStyle = 'rgba(250, 237, 216, 0.8)';
+  ctx.lineWidth = 6;
   ctx.beginPath();
-  ctx.moveTo(24, h - 56);
-  ctx.lineTo(w - 24, h - 56);
+  ctx.moveTo(54, h - 144);
+  ctx.lineTo(w - 54, h - 144);
   ctx.stroke();
 
   ctx.fillStyle = '#faedd8';
-  ctx.font = '13px "Better VCR", "Silkscreen", monospace';
+  ctx.font = '34px "Better VCR", "Silkscreen", monospace';
   ctx.textAlign = 'left';
-  ctx.fillText(state.screen === 'menu' ? 'OFFLOCK' : '◀ BACK', 24, h - 28);
+  ctx.fillText(getCurrentDateString(), 54, h - 72);
 
-  // Battery icon on bottom right
+  // Pixel battery icon bottom right
+  const batX = w - 154;
+  const batY = h - 98;
   ctx.strokeStyle = '#faedd8';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(w - 64, h - 38, 36, 18);
-  ctx.fillRect(w - 28, h - 33, 4, 8);
+  ctx.lineWidth = 6;
+  ctx.strokeRect(batX, batY, 86, 48);
+  ctx.fillRect(batX + 88, batY + 12, 12, 24);
   for (let i = 0; i < 4; i++) {
-    ctx.fillRect(w - 60 + i * 8, h - 34, 5, 10);
+    ctx.fillRect(batX + 10 + i * 18, batY + 10, 12, 28);
   }
 
-  // Main Screen Content
-  if (state.screen === 'menu') {
-    const active = MENU_ITEMS[state.menuIndex];
-    const prev = MENU_ITEMS[(state.menuIndex - 1 + MENU_ITEMS.length) % MENU_ITEMS.length];
-    const next = MENU_ITEMS[(state.menuIndex + 1) % MENU_ITEMS.length];
-
-    // Left / Right previews
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.45)';
-    ctx.font = '11px "Better VCR", "Silkscreen", monospace';
+  // Center Area
+  if (state.volumeOverlay) {
+    // Temporary VOLUME overlay triggered by Volume_Dial
     ctx.textAlign = 'center';
-    ctx.fillText(prev.short, 84, 185);
-    ctx.fillText(next.short, w - 84, 185);
+    ctx.fillStyle = '#dc5838';
+    ctx.font = '44px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('VOLUME', w / 2, 250);
 
-    // Center highlighted frame (matches OFFLOCK UI.png)
-    ctx.strokeStyle = '#faedd8';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(w / 2 - 86, 98, 172, 134);
-
-    // Pixel icon inside center frame
     ctx.fillStyle = '#faedd8';
-    if (active.id === 'temp') {
-      ctx.fillRect(w / 2 - 8, 126, 16, 48);
-      ctx.beginPath();
-      ctx.arc(w / 2, 182, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#dc5838';
-      ctx.beginPath();
-      ctx.arc(w / 2, 182, 9, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (active.id === 'massage') {
-      ctx.fillRect(w / 2 - 34, 158, 68, 14);
-      ctx.fillRect(w / 2 - 34, 140, 20, 16);
-      ctx.font = 'bold 15px "Better VCR", "Silkscreen", monospace';
-      ctx.fillText('Z z', w / 2 + 20, 132);
-    } else if (active.id === 'sound') {
-      ctx.fillRect(w / 2 - 22, 150, 14, 24);
-      ctx.beginPath();
-      ctx.moveTo(w / 2 - 8, 150);
-      ctx.lineTo(w / 2 + 12, 134);
-      ctx.lineTo(w / 2 + 12, 190);
-      ctx.lineTo(w / 2 - 8, 174);
-      ctx.closePath();
-      ctx.fill();
-    } else if (active.id === 'detox') {
-      ctx.beginPath();
-      ctx.arc(w / 2, 162, 24, 0.35, Math.PI * 1.75);
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#faedd8';
-      ctx.stroke();
-    } else {
-      // Trophy
-      ctx.fillRect(w / 2 - 20, 132, 40, 26);
-      ctx.fillRect(w / 2 - 6, 158, 12, 18);
-      ctx.fillRect(w / 2 - 18, 176, 36, 8);
+    ctx.font = '104px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText(`${state.volume}%`, w / 2, 430);
+
+    // 10-segment pixel volume bar
+    const barCount = 10;
+    const segW = 68;
+    const segGap = 16;
+    const totalW = barCount * segW + (barCount - 1) * segGap;
+    const startX = (w - totalW) / 2;
+    const filled = Math.round(state.volume / 10);
+
+    for (let i = 0; i < barCount; i++) {
+      ctx.fillStyle = i < filled ? '#dc5838' : 'rgba(250, 237, 216, 0.2)';
+      ctx.fillRect(startX + i * (segW + segGap), 570, segW, 74);
     }
 
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.65)';
+    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('TURN DIAL TO ADJUST', w / 2, 735);
+    ctx.restore();
+    return;
+  }
+
+  if (state.screen === 'menu') {
+    const n = OFFLOCK_MENUS.length;
+    const slideOffset = animState.menuSlideOffset; // smoothly animates toward 0
+    const spacing = 365;
+
+    ctx.save();
+    // Clip menu strip cleanly inside screen bounds
+    ctx.beginPath();
+    ctx.rect(40, 150, w - 80, 640);
+    ctx.clip();
+
+    // Draw visible items (-2..+2 around current index)
+    for (let rel = -2; rel <= 2; rel++) {
+      const idx = (state.menuIndex + rel + n * 4) % n;
+      const item = OFFLOCK_MENUS[idx];
+      const cx = w / 2 + (rel + slideOffset) * spacing;
+      const distNorm = Math.min(1, Math.abs(rel + slideOffset));
+      const iconScale = 1.68 - distNorm * 0.45;
+      const alpha = 1 - distNorm * 0.52;
+
+      ctx.save();
+      ctx.globalAlpha = opacity * Math.max(0.25, alpha);
+      drawPixelIcon(ctx, item.id, cx, 420, iconScale, '#faedd8');
+      ctx.restore();
+    }
+
+    // Center white pixel selection frame (matches OFFLOCK UI.png)
+    ctx.strokeStyle = '#faedd8';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(w / 2 - 175, 250, 350, 340);
+
+    // Selected feature name in uppercase below center frame
+    const active = OFFLOCK_MENUS[state.menuIndex];
     ctx.fillStyle = '#faedd8';
-    ctx.font = 'bold 18px "Pretendard Variable", sans-serif';
-    ctx.fillText(active.label, w / 2, 268);
+    ctx.font = '46px "Better VCR", "Silkscreen", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(active.label, w / 2, 682);
 
     ctx.fillStyle = 'rgba(250, 237, 216, 0.6)';
-    ctx.font = '13px "Pretendard Variable", sans-serif';
-    ctx.fillText('▲ ▼ 메뉴 이동 · ● 선택', w / 2, 306);
+    ctx.font = '22px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('< > MOVE   ● SELECT', w / 2, 765);
+    ctx.restore();
   } else if (state.screen === 'temp') {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#dc5838';
-    ctx.font = 'bold 16px "Pretendard Variable", sans-serif';
-    ctx.fillText('온도 조절', w / 2, 86);
+    ctx.font = '38px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('TEMPERATURE', w / 2, 200);
 
     ctx.fillStyle = '#faedd8';
-    ctx.font = '46px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText(`${state.targetTemp}°C`, w / 2, 166);
+    ctx.font = '122px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText(`${state.targetTemp}°C`, w / 2, 395);
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.72)';
-    ctx.font = '15px "Pretendard Variable", sans-serif';
-    ctx.fillText(`현재 베개 온도  35.5°C`, w / 2, 226);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
+    ctx.font = '28px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('CURRENT  35.5°C', w / 2, 525);
 
-    // Temp bar
     const ratio = (state.targetTemp - 34) / 8;
-    ctx.strokeStyle = 'rgba(250, 237, 216, 0.5)';
-    ctx.strokeRect(72, 258, w - 144, 16);
+    ctx.strokeStyle = '#faedd8';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(180, 600, w - 360, 44);
     ctx.fillStyle = '#dc5838';
-    ctx.fillRect(74, 260, (w - 148) * ratio, 12);
+    ctx.fillRect(188, 608, (w - 376) * ratio, 28);
 
     ctx.fillStyle = 'rgba(250, 237, 216, 0.6)';
-    ctx.font = '13px "Pretendard Variable", sans-serif';
-    ctx.fillText('◀ ▶ 온도 조절 (34~42°C)', w / 2, 306);
+    ctx.font = '22px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('UP/DN ADJUST  ·  HOLD ● HOME', w / 2, 745);
   } else if (state.screen === 'massage') {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#dc5838';
-    ctx.font = 'bold 16px "Pretendard Variable", sans-serif';
-    ctx.fillText('에어셀 안마', w / 2, 86);
+    ctx.font = '38px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('MASSAGE', w / 2, 195);
 
-    MASSAGE_LEVELS.forEach((lvl, idx) => {
-      const y = 134 + idx * 38;
+    MASSAGE_LEVELS_EN.forEach((lvl, idx) => {
+      const y = 310 + idx * 96;
       const isSel = idx === state.massageIdx;
       if (isSel) {
         ctx.fillStyle = '#faedd8';
-        ctx.fillRect(88, y - 16, w - 176, 30);
-        ctx.fillStyle = '#252422';
+        ctx.fillRect(260, y - 38, w - 520, 72);
+        ctx.fillStyle = '#242321';
       } else {
-        ctx.fillStyle = 'rgba(250, 237, 216, 0.7)';
+        ctx.fillStyle = 'rgba(250, 237, 216, 0.65)';
       }
-      ctx.font = isSel ? 'bold 17px "Pretendard Variable", sans-serif' : '15px "Pretendard Variable", sans-serif';
+      ctx.font = isSel
+        ? '42px "Better VCR", "Silkscreen", monospace'
+        : '34px "Better VCR", "Silkscreen", monospace';
       ctx.fillText(lvl, w / 2, y);
     });
 
     ctx.fillStyle = 'rgba(250, 237, 216, 0.6)';
-    ctx.font = '13px "Pretendard Variable", sans-serif';
-    ctx.fillText('◀ ▶ 강도 변경 · ● 확정', w / 2, 312);
-  } else if (state.screen === 'sound') {
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#dc5838';
-    ctx.font = 'bold 16px "Pretendard Variable", sans-serif';
-    ctx.fillText('백색소음', w / 2, 84);
-
-    SOUND_TRACKS.forEach((tr, idx) => {
-      const y = 128 + idx * 36;
-      const isSel = idx === state.soundIdx;
-      if (isSel) {
-        ctx.strokeStyle = '#faedd8';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(72, y - 15, w - 144, 28);
-      }
-      ctx.fillStyle = isSel ? '#faedd8' : 'rgba(250, 237, 216, 0.55)';
-      ctx.font = isSel ? 'bold 16px "Pretendard Variable", sans-serif' : '14px "Pretendard Variable", sans-serif';
-      ctx.fillText(`${isSel ? (state.soundPlaying ? '▶ ' : '❚❚ ') : ''}${tr.label}`, w / 2, y);
-    });
-
-    // volume bar (left / right buttons)
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.7)';
-    ctx.font = '11px "Better VCR", "Silkscreen", monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('VOL', 72, 286);
-    for (let i = 0; i < 10; i++) {
-      ctx.fillStyle = i < state.volume ? '#dc5838' : 'rgba(250, 237, 216, 0.22)';
-      ctx.fillRect(116 + i * 32, 276, 24, 14);
-    }
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.65)';
-    ctx.font = '13px "Pretendard Variable", sans-serif';
-    ctx.fillText('◀ ▶ 볼륨 · 다이얼 사운드 · ● 재생/정지', w / 2, 316);
+    ctx.font = '22px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('UP/DN LEVEL  ·  HOLD ● HOME', w / 2, 755);
   } else if (state.screen === 'detox') {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#dc5838';
-    ctx.font = 'bold 16px "Pretendard Variable", sans-serif';
-    ctx.fillText('디톡스 모드', w / 2, 88);
+    ctx.font = '38px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('DETOX MODE', w / 2, 200);
 
-    ctx.fillStyle = state.detoxOn ? '#216a50' : 'rgba(250, 237, 216, 0.14)';
-    ctx.fillRect(108, 134, w - 216, 64);
+    ctx.fillStyle = state.detoxOn ? '#216a50' : 'rgba(250, 237, 216, 0.12)';
+    ctx.fillRect(240, 320, w - 480, 165);
     ctx.strokeStyle = '#faedd8';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(108, 134, w - 216, 64);
+    ctx.lineWidth = 6;
+    ctx.strokeRect(240, 320, w - 480, 165);
 
     ctx.fillStyle = '#faedd8';
-    ctx.font = 'bold 26px "Pretendard Variable", sans-serif';
-    ctx.fillText(state.detoxOn ? '활성화' : '비활성화', w / 2, 166);
+    ctx.font = '64px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText(state.detoxOn ? 'ON' : 'OFF', w / 2, 405);
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.75)';
-    ctx.font = '14px "Pretendard Variable", sans-serif';
-    ctx.fillText(
-      state.detoxOn ? '근접 시 SNS 알림을 조용히 차단합니다.' : '대기 상태입니다.',
-      w / 2,
-      238
-    );
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.6)';
-    ctx.font = '13px "Pretendard Variable", sans-serif';
-    ctx.fillText('◀ ▶ 또는 ● 버튼으로 전환', w / 2, 306);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
+    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText(state.detoxOn ? 'SLEEP FOCUS ACTIVE' : 'STANDBY MODE', w / 2, 575);
+
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.58)';
+    ctx.font = '22px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('● TOGGLE  ·  HOLD ● HOME', w / 2, 745);
   } else if (state.screen === 'challenge') {
-    // LEADERBOARD (demo data, pixel style, inside the product display)
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
     ctx.fillStyle = '#dc5838';
-    ctx.font = '20px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('RANKING', w / 2, 76);
+    ctx.font = '44px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('RANKING', w / 2, 185);
 
-    // DEMO tag
-    ctx.strokeStyle = 'rgba(250, 237, 216, 0.6)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(w - 96, 64, 58, 22);
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.8)';
-    ctx.font = '10px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('DEMO', w - 67, 76);
+    // DEMO badge
+    ctx.strokeStyle = 'rgba(250, 237, 216, 0.7)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(w - 220, 156, 136, 52);
+    ctx.fillStyle = '#faedd8';
+    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('DEMO', w - 152, 184);
 
     const rows = [
       ['1', 'MINA', '21D'],
@@ -299,82 +334,171 @@ function drawRetroDisplay(canvas, state) {
       ['3', 'SOO', '16D'],
     ];
     rows.forEach(([rank, name, days], i) => {
-      const y = 124 + i * 36;
+      const y = 300 + i * 84;
       ctx.fillStyle = i === 0 ? '#dc5838' : '#faedd8';
-      ctx.font = '18px "Better VCR", "Silkscreen", monospace';
+      ctx.font = '40px "Better VCR", "Silkscreen", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(rank, 84, y);
-      ctx.fillText(name, 130, y);
+      ctx.fillText(rank, 175, y);
+      ctx.fillText(name, 280, y);
       ctx.textAlign = 'right';
-      ctx.fillText(days, w - 84, y);
+      ctx.fillText(days, w - 175, y);
     });
 
-    ctx.strokeStyle = 'rgba(250, 237, 216, 0.4)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(250, 237, 216, 0.45)';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(72, 226);
-    ctx.lineTo(w - 72, 226);
+    ctx.moveTo(150, 530);
+    ctx.lineTo(w - 150, 530);
     ctx.stroke();
 
-    // user's own rank
+    // User's rank
     ctx.strokeStyle = '#faedd8';
-    ctx.strokeRect(72, 242, w - 144, 38);
+    ctx.lineWidth = 5;
+    ctx.strokeRect(150, 565, w - 300, 88);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '18px "Better VCR", "Silkscreen", monospace';
+    ctx.font = '40px "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('YOU #7', 88, 262);
+    ctx.fillText('YOU #7', 190, 610);
     ctx.textAlign = 'right';
-    ctx.fillText(`${state.challengeDays}D`, w - 88, 262);
+    ctx.fillText(`${state.challengeDays}D`, w - 190, 610);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(250, 237, 216, 0.75)';
-    ctx.font = '12px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText(`${state.challengeDays} / 30 DAYS  STREAK 5D`, w / 2, 302);
+    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText(`${state.challengeDays} / 30 DAYS · STREAK 5D`, w / 2, 725);
+  } else if (state.screen === 'sound') {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#dc5838';
+    ctx.font = '38px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('WHITE NOISE', w / 2, 190);
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.55)';
-    ctx.font = '12px "Pretendard Variable", sans-serif';
-    ctx.fillText('● 홈으로 · 예시 데이터', w / 2, 324);
+    NOISE_ITEMS.forEach((tr, idx) => {
+      const y = 300 + idx * 92;
+      const isSel = idx === state.soundIdx;
+      if (isSel) {
+        ctx.strokeStyle = '#faedd8';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(160, y - 38, w - 320, 72);
+      }
+      ctx.fillStyle = isSel ? '#faedd8' : 'rgba(250, 237, 216, 0.55)';
+      ctx.font = isSel
+        ? '38px "Better VCR", "Silkscreen", monospace'
+        : '32px "Better VCR", "Silkscreen", monospace';
+      const prefix = isSel ? (state.soundPlaying ? '▶ ' : '❚❚ ') : '';
+      ctx.fillText(`${prefix}${tr.label}`, w / 2, y);
+    });
+
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.65)';
+    ctx.font = '22px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('UP/DN TRACK · ● PLAY/STOP', w / 2, 750);
   }
+
+  ctx.restore();
 }
 
-export default function OfflockCanvas({ state, viewMode, onAction, onHoverHint }) {
+const BUTTON_ANIM_MAP = {
+  up: 'Button_Up_Press',
+  down: 'Button_Down_Press',
+  left: 'Button_Left_Press',
+  right: 'Button_Right_Press',
+  select: 'Button_Select_Press',
+};
+
+const NODE_TO_CONTROL = {
+  Button_Up: 'up',
+  Button_Down: 'down',
+  Button_Left: 'left',
+  Button_Right: 'right',
+  Button_Select: 'select',
+  Volume_Dial: 'dial',
+  Power_Button: 'power',
+};
+
+export default function OfflockCanvas({
+  state,
+  powerPhase, // 'off' | 'turning_on' | 'on' | 'turning_off'
+  viewMode, // 'front' | 'dial' | 'power'
+  onAction,
+  onVolumeDelta,
+  onHoverHint,
+  onPowerAnchor,
+}) {
   const mountRef = useRef(null);
   const stateRef = useRef(state);
+  const powerPhaseRef = useRef(powerPhase);
   const viewModeRef = useRef(viewMode);
   const onActionRef = useRef(onAction);
+  const onVolumeDeltaRef = useRef(onVolumeDelta);
   const onHoverHintRef = useRef(onHoverHint);
-  const displayCanvasRef = useRef(null);
+  const onPowerAnchorRef = useRef(onPowerAnchor);
+
+  const dispCanvasRef = useRef(null);
   const screenTextureRef = useRef(null);
-  const pulseRef = useRef(0);
+  const animStateRef = useRef({
+    screenOpacity: 0,
+    menuSlideOffset: 0,
+    prevMenuIndex: state.menuIndex,
+  });
+  const actionsRef = useRef({});
+  const powerButtonRef = useRef(null);
+
+  // Detect menu index change to kick off horizontal slide animation
+  if (state.menuIndex !== animStateRef.current.prevMenuIndex) {
+    const n = OFFLOCK_MENUS.length;
+    const prev = animStateRef.current.prevMenuIndex;
+    let diff = state.menuIndex - prev;
+    if (diff > n / 2) diff -= n;
+    if (diff < -n / 2) diff += n;
+    animStateRef.current.menuSlideOffset = diff > 0 ? 1 : -1;
+    animStateRef.current.prevMenuIndex = state.menuIndex;
+  }
 
   stateRef.current = state;
+  powerPhaseRef.current = powerPhase;
   viewModeRef.current = viewMode;
   onActionRef.current = onAction;
+  onVolumeDeltaRef.current = onVolumeDelta;
   onHoverHintRef.current = onHoverHint;
+  onPowerAnchorRef.current = onPowerAnchor;
 
-  // Redraw display CanvasTexture whenever state changes
+  // Trigger Power_On / Power_Off GLB animation when powerPhase transitions
   useEffect(() => {
-    if (displayCanvasRef.current) {
-      drawRetroDisplay(displayCanvasRef.current, state);
-      if (screenTextureRef.current) {
-        screenTextureRef.current.needsUpdate = true;
-      }
+    const actions = actionsRef.current;
+    if (powerPhase === 'turning_on' && actions.Power_On) {
+      actions.Power_Off?.stop();
+      actions.Power_On.reset();
+      actions.Power_On.setLoop(THREE.LoopOnce, 1);
+      actions.Power_On.clampWhenFinished = true;
+      actions.Power_On.play();
+    } else if (powerPhase === 'turning_off' && actions.Power_Off) {
+      actions.Power_On?.stop();
+      actions.Power_Off.reset();
+      actions.Power_Off.setLoop(THREE.LoopOnce, 1);
+      actions.Power_Off.clampWhenFinished = true;
+      actions.Power_Off.play();
+    }
+  }, [powerPhase]);
+
+  // Redraw display whenever React UI state changes
+  useEffect(() => {
+    if (dispCanvasRef.current && screenTextureRef.current) {
+      drawDisplay(dispCanvasRef.current, state, animStateRef.current);
+      screenTextureRef.current.needsUpdate = true;
     }
   }, [state]);
 
-  // pixel / UI fonts load lazily: redraw the display once they are ready
+  // Ensure Better VCR font triggers a crisp redraw once loaded
   useEffect(() => {
     let alive = true;
     Promise.all([
-      document.fonts.load('20px "Better VCR"'),
-      document.fonts.load('20px "Silkscreen"'),
-      document.fonts.load('16px "Pretendard Variable"'),
+      document.fonts.load('40px "Better VCR"'),
+      document.fonts.load('40px "Silkscreen"'),
     ])
       .catch(() => {})
       .then(() => {
-        if (!alive || !displayCanvasRef.current) return;
-        drawRetroDisplay(displayCanvasRef.current, stateRef.current);
-        if (screenTextureRef.current) screenTextureRef.current.needsUpdate = true;
+        if (!alive || !dispCanvasRef.current || !screenTextureRef.current) return;
+        drawDisplay(dispCanvasRef.current, stateRef.current, animStateRef.current);
+        screenTextureRef.current.needsUpdate = true;
       });
     return () => {
       alive = false;
@@ -386,206 +510,332 @@ export default function OfflockCanvas({ state, viewMode, onAction, onHoverHint }
     if (!container) return;
 
     const scene = new THREE.Scene();
+    // Low FOV (28deg) avoids perspective distortion and keeps true product proportions
     const camera = new THREE.PerspectiveCamera(
-      34,
+      28,
       container.clientWidth / container.clientHeight,
-      0.1,
-      50
+      0.01,
+      20
     );
-    camera.position.set(0, 0.08, 5.6);
+    camera.position.set(0, 0, 0.65);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    // neutral tone mapping keeps the original baked colours of the GLB
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = 1.05;
     container.appendChild(renderer.domElement);
 
-    // The GLB is a PBR material (metallicFactor 1 + normal map). Without an
-    // environment map metallic areas render dark/wrong and the normal-mapped
-    // speaker holes look distorted, so image-based lighting is required.
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTexture;
-    scene.environmentIntensity = 1.0;
+    scene.environmentIntensity = 0.85;
     pmrem.dispose();
 
-    // gentle key light only (no extra fill/rim colour casts)
-    const keyLight = new THREE.DirectionalLight('#ffffff', 1.1);
-    keyLight.position.set(3.0, 4.0, 5.0);
+    const hemiLight = new THREE.HemisphereLight('#fff8ed', '#1b4f3c', 0.65);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight('#fff5e6', 1.25);
+    keyLight.position.set(1.2, 1.8, 2.2);
     scene.add(keyLight);
 
-    // Root pivot for OFFLOCK
-    const pivot = new THREE.Group();
-    scene.add(pivot);
+    const rimLight = new THREE.DirectionalLight('#faedd8', 0.45);
+    rimLight.position.set(-1.5, 0.8, -1.2);
+    scene.add(rimLight);
 
-    // Display CanvasTexture
+    // Outer rig controls whole-product rotation, float, and mouse tracking (never conflicts with AnimationMixer)
+    const rigGroup = new THREE.Group();
+    // Initial angle: +35deg around Y brings -X (left Power_Button) cleanly toward camera (+Z)
+    rigGroup.rotation.y = 0.62;
+    scene.add(rigGroup);
+
+    // Display CanvasTexture (1163 x 1000 exact 1.1626 aspect ratio)
     const dispCanvas = document.createElement('canvas');
-    dispCanvas.width = 512;
-    dispCanvas.height = 408;
-    displayCanvasRef.current = dispCanvas;
-    drawRetroDisplay(dispCanvas, stateRef.current);
+    dispCanvas.width = 1163;
+    dispCanvas.height = 1000;
+    dispCanvasRef.current = dispCanvas;
 
     const screenTexture = new THREE.CanvasTexture(dispCanvas);
+    screenTexture.flipY = false;
     screenTexture.colorSpace = THREE.SRGBColorSpace;
+    screenTexture.minFilter = THREE.LinearFilter;
+    screenTexture.magFilter = THREE.NearestFilter;
+    screenTexture.generateMipmaps = false;
     screenTextureRef.current = screenTexture;
 
-    // Rounded rectangle alpha mask so screen fits physical bezel cleanly
-    const maskCanvas = document.createElement('canvas');
-    maskCanvas.width = 512;
-    maskCanvas.height = 408;
-    const mctx = maskCanvas.getContext('2d');
-    mctx.fillStyle = '#000000';
-    mctx.fillRect(0, 0, 512, 408);
-    mctx.fillStyle = '#ffffff';
-    mctx.beginPath();
-    mctx.roundRect(4, 4, 504, 400, 34);
-    mctx.fill();
-    const alphaMask = new THREE.CanvasTexture(maskCanvas);
+    drawDisplay(dispCanvas, stateRef.current, animStateRef.current);
+    screenTexture.needsUpdate = true;
 
-    const screenGeo = new THREE.PlaneGeometry(MODEL_LAYOUT.screen.w, MODEL_LAYOUT.screen.h);
-    const screenMat = new THREE.MeshBasicMaterial({
-      map: screenTexture,
-      alphaMap: alphaMask,
-      transparent: true,
-    });
-    const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-    screenMesh.position.set(
-      MODEL_LAYOUT.screen.x,
-      MODEL_LAYOUT.screen.y,
-      MODEL_LAYOUT.screen.z
-    );
-    pivot.add(screenMesh);
+    let mixer = null;
+    let volumeDialObj = null;
+    const directPickObjects = [];
+    const helperPickObjects = [];
+    const modelSize = new THREE.Vector3(0.076, 0.116, 0.028);
 
-    // Interactive hitboxes (invisible: never rendered, raycast only).
-    // The GLB is one merged mesh, so buttons cannot be moved individually;
-    // clicks are mapped to part positions instead.
-    // (the earlier extra slider-knob mesh was removed so only the original model shows)
-    const hitboxes = [];
-    const addHitbox = (name, cfg) => {
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(cfg.w, cfg.h, cfg.d),
-        new THREE.MeshBasicMaterial({
-          color: '#dc5838',
-          transparent: true,
-          opacity: 0.0,
-          depthWrite: false,
-        })
-      );
-      mesh.position.set(cfg.x, cfg.y, cfg.z);
-      mesh.visible = false;
-      mesh.userData.controlName = name;
-      pivot.add(mesh);
-      hitboxes.push(mesh);
+    const playButtonClip = (ctrl) => {
+      const clipName = BUTTON_ANIM_MAP[ctrl];
+      const action = clipName ? actionsRef.current[clipName] : null;
+      if (action) {
+        action.stop();
+        action.reset();
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = false;
+        action.play();
+      }
     };
 
-    addHitbox('power', MODEL_LAYOUT.power);
-    addHitbox('dial', MODEL_LAYOUT.dial);
-    addHitbox('up', MODEL_LAYOUT.dpadUp);
-    addHitbox('down', MODEL_LAYOUT.dpadDown);
-    addHitbox('left', MODEL_LAYOUT.dpadLeft);
-    addHitbox('right', MODEL_LAYOUT.dpadRight);
-    addHitbox('center', MODEL_LAYOUT.dpadCenter);
-
-    // Load OFFLOCK.glb
     const loader = new GLTFLoader();
-    const maxAniso = renderer.capabilities.getMaxAnisotropy();
     loader.load('/OFFLOCK.glb', (gltf) => {
-      const model = gltf.scene;
+      const root = gltf.scene.getObjectByName('OFFLOCK_Root') || gltf.scene;
 
-      // keep the original geometry/material/UV/normals; only sharpen sampling
-      model.traverse((obj) => {
-        if (!obj.isMesh) return;
-        const m = obj.material;
-        ['map', 'normalMap', 'metalnessMap', 'roughnessMap'].forEach((k) => {
-          if (m[k]) {
-            m[k].anisotropy = maxAniso;
-            m[k].needsUpdate = true;
+      // Center model bounding box precisely at rigGroup origin without altering scale/aspect
+      gltf.scene.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      box.getSize(modelSize);
+      const center = box.getCenter(new THREE.Vector3());
+      gltf.scene.position.sub(center);
+      rigGroup.add(gltf.scene);
+
+      // Attach CanvasTexture directly to the real Display mesh's material (never modify transform/UV)
+      const displayObj = root.getObjectByName('Display');
+      if (displayObj && displayObj.isMesh) {
+        displayObj.material = new THREE.MeshBasicMaterial({
+          map: screenTexture,
+          toneMapped: false,
+        });
+      }
+
+      // Register separated interactive objects + generous child hit-padding volumes for effortless clicking
+      Object.entries(NODE_TO_CONTROL).forEach(([nodeName, ctrl]) => {
+        const obj = root.getObjectByName(nodeName);
+        if (!obj) return;
+
+        obj.traverse((child) => {
+          if (child.isMesh) {
+            child.userData.controlName = ctrl;
+            directPickObjects.push(child);
           }
         });
+
+        if (ctrl === 'dial') volumeDialObj = obj;
+        if (ctrl === 'power') {
+          powerButtonRef.current = obj;
+          // Ensure initial OFF position from userData if present
+          if (Array.isArray(obj.userData?.off_position_m) && powerPhaseRef.current === 'off') {
+            obj.position.fromArray(obj.userData.off_position_m);
+          }
+        }
+
+        // Compute local bounding box of the interactive mesh and add a generous invisible raycast helper child
+        if (obj.isMesh && obj.geometry) {
+          obj.geometry.computeBoundingBox();
+          const lb = obj.geometry.boundingBox;
+          if (lb) {
+            const s = new THREE.Vector3();
+            const c = new THREE.Vector3();
+            lb.getSize(s);
+            lb.getCenter(c);
+            const pad = ctrl === 'power' ? 2.6 : ctrl === 'dial' ? 2.0 : 1.45;
+            const minThick = ctrl === 'power' ? 0.018 : ctrl === 'dial' ? 0.014 : 0.008;
+            const helperGeo = new THREE.BoxGeometry(
+              Math.max(s.x * pad, minThick),
+              Math.max(s.y * pad, minThick),
+              Math.max(s.z * pad, minThick)
+            );
+            const helperMat = new THREE.MeshBasicMaterial({
+              transparent: true,
+              opacity: 0,
+              depthWrite: false,
+              colorWrite: false,
+            });
+            const helperMesh = new THREE.Mesh(helperGeo, helperMat);
+            helperMesh.position.copy(c);
+            helperMesh.userData.controlName = ctrl;
+            obj.add(helperMesh);
+            helperPickObjects.push(helperMesh);
+          }
+        }
       });
 
-      // Measure raw bounding box
-      const box = new THREE.Box3().setFromObject(model);
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-
-      // Normalize height to 2.85 units and center at origin
-      const maxH = size.y || 1;
-      const scale = 2.85 / maxH;
-      model.scale.setScalar(scale);
-
-      // Recenter after scaling
-      model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-
-      // Wrap in alignment group to face +Z cleanly
-      // vizcom_node_0 has a ~15.4deg rotation around Y; counter-rotate slightly so front faces +Z
-      const alignGroup = new THREE.Group();
-      alignGroup.rotation.y = -Math.PI / 2 + 0.268;
-      alignGroup.add(model);
-      pivot.add(alignGroup);
+      // Setup AnimationMixer for GLB clips (Power_On, Power_Off, Button_*_Press)
+      mixer = new THREE.AnimationMixer(gltf.scene);
+      const map = {};
+      gltf.animations.forEach((clip) => {
+        map[clip.name] = mixer.clipAction(clip);
+      });
+      actionsRef.current = map;
     });
 
-    // Raycaster & pointer interaction
+    // Interaction state (Raycasting, Dial Drag/Wheel, Long-press HOME, Mouse Tracking)
     const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    let draggingDial = false;
-    let dialStartY = 0;
-    let dialAccum = 0;
+    const pointerNdc = new THREE.Vector2();
+    const mouseTrack = { x: 0, y: 0, inside: false };
 
-    const getControlAtPointer = (clientX, clientY) => {
+    let draggingDial = false;
+    let dialLastY = 0;
+    let dialPixelAccum = 0;
+    let activeButtonDown = null;
+    let longPressTimer = null;
+    let longPressFired = false;
+
+    const pickControl = (clientX, clientY) => {
       const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(hitboxes, false);
-      return hits.length > 0 ? hits[0].object.userData.controlName : null;
+      pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+
+      const isOff = powerPhaseRef.current === 'off';
+      const isBusy =
+        powerPhaseRef.current === 'turning_on' || powerPhaseRef.current === 'turning_off';
+      if (isBusy) return null;
+
+      // Priority 1: actual separated GLB meshes
+      const directHits = raycaster.intersectObjects(directPickObjects, false);
+      for (const h of directHits) {
+        const ctrl = h.object.userData.controlName;
+        if (isOff && ctrl !== 'power') continue;
+        return ctrl;
+      }
+
+      // Priority 2: generous invisible padding around separated buttons/power/dial
+      const helperHits = raycaster.intersectObjects(helperPickObjects, false);
+      for (const h of helperHits) {
+        const ctrl = h.object.userData.controlName;
+        if (isOff && ctrl !== 'power') continue;
+        return ctrl;
+      }
+
+      return null;
+    };
+
+    const dom = renderer.domElement;
+
+    const clearLongPress = () => {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
     };
 
     const onPointerMove = (e) => {
+      const rect = dom.getBoundingClientRect();
+      mouseTrack.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouseTrack.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      mouseTrack.inside = true;
+
       if (draggingDial) {
-        const dy = e.clientY - dialStartY;
-        if (Math.abs(dy - dialAccum) > 22) {
-          const dir = dy > dialAccum ? 1 : -1;
-          dialAccum = dy;
-          pulseRef.current = 1;
-          onActionRef.current('dial', dir);
+        const dy = e.clientY - dialLastY;
+        dialLastY = e.clientY;
+        // Dragging up increases volume & rotates dial around local Z
+        if (volumeDialObj) {
+          volumeDialObj.rotation.z += dy * 0.018;
         }
+        dialPixelAccum -= dy;
+        const stepPx = 10;
+        if (Math.abs(dialPixelAccum) >= stepPx) {
+          const steps = Math.trunc(dialPixelAccum / stepPx);
+          dialPixelAccum -= steps * stepPx;
+          onVolumeDeltaRef.current(steps * 5);
+        }
+        dom.style.cursor = 'ns-resize';
         return;
       }
-      const ctrl = getControlAtPointer(e.clientX, e.clientY);
-      renderer.domElement.style.cursor = ctrl ? 'pointer' : 'default';
+
+      const ctrl = pickControl(e.clientX, e.clientY);
+      dom.style.cursor = ctrl === 'dial' ? 'ns-resize' : ctrl ? 'pointer' : 'default';
       onHoverHintRef.current(ctrl);
     };
 
     const onPointerDown = (e) => {
-      const ctrl = getControlAtPointer(e.clientX, e.clientY);
+      const ctrl = pickControl(e.clientX, e.clientY);
       if (!ctrl) return;
-      if (ctrl === 'dial') {
-        draggingDial = true;
-        dialStartY = e.clientY;
-        dialAccum = 0;
-        pulseRef.current = 1;
-        onActionRef.current('dial', 1);
+
+      if (ctrl === 'power') {
+        onActionRef.current('power');
         return;
       }
-      pulseRef.current = 1;
-      onActionRef.current(ctrl);
+
+      if (powerPhaseRef.current !== 'on') return;
+
+      if (ctrl === 'dial') {
+        draggingDial = true;
+        dialLastY = e.clientY;
+        dialPixelAccum = 0;
+        dom.setPointerCapture?.(e.pointerId);
+        dom.style.cursor = 'ns-resize';
+        return;
+      }
+
+      // Direction buttons & Select button
+      playButtonClip(ctrl);
+      activeButtonDown = ctrl;
+
+      if (ctrl === 'select') {
+        longPressFired = false;
+        clearLongPress();
+        longPressTimer = setTimeout(() => {
+          longPressFired = true;
+          onActionRef.current('home');
+        }, 520);
+      } else {
+        onActionRef.current(ctrl);
+      }
     };
 
-    const onPointerUp = () => {
-      draggingDial = false;
+    const onPointerUp = (e) => {
+      if (draggingDial) {
+        draggingDial = false;
+        if (dom.hasPointerCapture?.(e.pointerId)) {
+          dom.releasePointerCapture(e.pointerId);
+        }
+        dom.style.cursor = 'default';
+      }
+
+      if (activeButtonDown === 'select') {
+        clearLongPress();
+        if (!longPressFired) {
+          onActionRef.current('select');
+        }
+        longPressFired = false;
+      }
+      activeButtonDown = null;
     };
 
-    renderer.domElement.addEventListener('pointermove', onPointerMove);
-    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    const onPointerLeave = () => {
+      mouseTrack.inside = false;
+      if (!draggingDial) {
+        onHoverHintRef.current(null);
+      }
+      clearLongPress();
+      activeButtonDown = null;
+    };
+
+    const onWheel = (e) => {
+      if (powerPhaseRef.current !== 'on') return;
+      const ctrl = pickControl(e.clientX, e.clientY);
+      if (ctrl !== 'dial') return;
+
+      // Intercept wheel only when directly over Volume_Dial
+      e.preventDefault();
+      e.stopPropagation();
+      const dir = e.deltaY < 0 ? 1 : -1;
+      if (volumeDialObj) {
+        volumeDialObj.rotation.z -= dir * 0.24;
+      }
+      onVolumeDeltaRef.current(dir * 5);
+    };
+
+    dom.addEventListener('pointermove', onPointerMove);
+    dom.addEventListener('pointerdown', onPointerDown);
+    dom.addEventListener('pointerleave', onPointerLeave);
+    dom.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
 
     const onResize = () => {
       if (!container) return;
@@ -595,10 +845,26 @@ export default function OfflockCanvas({ state, viewMode, onAction, onHoverHint }
     };
     window.addEventListener('resize', onResize);
 
-    // Animation Loop — only render while the canvas is near/in the viewport
+    // Helper: compute ideal camera Z so model fills targetRatio of viewport height without clipping
+    const computeCameraDist = (fillRatio) => {
+      const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+      const halfTanY = Math.tan(vFovRad / 2);
+      const distY = modelSize.y / fillRatio / (2 * halfTanY);
+
+      const halfTanX = halfTanY * camera.aspect;
+      // Keep horizontal safety margin without shrinking desktop vertical fill
+      const effectiveW = Math.max(modelSize.x, modelSize.z) * 1.12;
+      const distX = effectiveW / 0.88 / (2 * halfTanX);
+
+      return Math.max(distY, distX);
+    };
+
+    const clock = new THREE.Clock();
     let rafId = 0;
     let isVisible = true;
-    const clock = new THREE.Clock();
+    const anchorWorld = new THREE.Vector3();
+    let lastAnchorX = -999;
+    let lastAnchorY = -999;
 
     const animate = () => {
       if (!isVisible) {
@@ -606,49 +872,112 @@ export default function OfflockCanvas({ state, viewMode, onAction, onHoverHint }
         return;
       }
       rafId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-      const s = stateRef.current;
+
+      const dt = Math.min(0.05, clock.getDelta());
+      const elapsed = clock.elapsedTime;
+      if (mixer) mixer.update(dt);
+
+      const phase = powerPhaseRef.current;
       const vm = viewModeRef.current;
+      const anim = animStateRef.current;
 
-      // Target rotation & zoom (Ref 6 oblique -> Ref 7 zoomed front)
-      let targetRotY = 0.56; // Initial oblique showing left power slider
-      let targetRotX = 0.08;
-      let targetCamZ = 5.6;
+      // Determine target rotation & zoom ratio
+      let targetRotY = 0.62; // ~35.5 deg showing left Power_Button
+      let targetRotX = 0.04;
+      let fillRatio = 0.78; // 75~80% of viewport height when OFF
 
-      if (s.powerOn) {
+      if (phase === 'turning_on' || phase === 'on') {
         if (vm === 'dial') {
-          targetRotY = -0.62; // Show right orange dial
-          targetRotX = 0.05;
-          targetCamZ = 5.1;
+          targetRotY = -0.92; // ~53 deg showing right Volume_Dial + Display
+          targetRotX = 0.02;
+          fillRatio = 0.81;
+        } else if (vm === 'power') {
+          targetRotY = 0.72; // ~41 deg showing left Power_Button
+          targetRotX = 0.03;
+          fillRatio = 0.8;
         } else {
           targetRotY = 0;
           targetRotX = 0;
-          targetCamZ = 4.55; // Zoomed front view
+          fillRatio = 0.87; // 85~90% of viewport height when ON front
         }
+      } else if (phase === 'turning_off') {
+        targetRotY = 0.62;
+        targetRotX = 0.04;
+        fillRatio = 0.78;
       }
 
-      // Subtle floating when idle
-      const floatY = Math.sin(t * 1.15) * (s.powerOn ? 0.025 : 0.055);
-      const floatRot = Math.sin(t * 0.7) * 0.025;
+      // Mouse tracking only when ON, front view, and not actively pressing/dragging
+      const allowTrack =
+        phase === 'on' && vm === 'front' && !draggingDial && !activeButtonDown && mouseTrack.inside;
+      const trackY = allowTrack ? THREE.MathUtils.clamp(mouseTrack.x, -1, 1) * 0.072 : 0; // ~4.1 deg
+      const trackX = allowTrack ? THREE.MathUtils.clamp(-mouseTrack.y, -1, 1) * 0.06 : 0; // ~3.4 deg
 
-      // Tactile press pulse
-      pulseRef.current *= 0.84;
-      const pressZ = -pulseRef.current * 0.045;
+      // Very gentle idle float when OFF (and ultra subtle when ON)
+      const floatAmp = phase === 'off' ? 0.0014 : 0.0004;
+      const targetFloatY = Math.sin(elapsed * 1.15) * floatAmp;
 
-      pivot.rotation.y += (targetRotY + floatRot - pivot.rotation.y) * 0.08;
-      pivot.rotation.x += (targetRotX - pivot.rotation.x) * 0.08;
-      pivot.position.y += (floatY - pivot.position.y) * 0.08;
-      pivot.position.z += (pressZ - pivot.position.z) * 0.25;
+      // Smooth damped interpolation (~0.9-1.1s natural ease)
+      const rotLerp = 1 - Math.exp(-5.2 * dt);
+      const camLerp = 1 - Math.exp(-4.8 * dt);
 
-      camera.position.z += (targetCamZ - camera.position.z) * 0.07;
+      rigGroup.rotation.y += (targetRotY + trackY - rigGroup.rotation.y) * rotLerp;
+      rigGroup.rotation.x += (targetRotX + trackX - rigGroup.rotation.x) * rotLerp;
+      rigGroup.rotation.z *= 1 - rotLerp;
+      rigGroup.position.y += (targetFloatY - rigGroup.position.y) * rotLerp;
+
+      const targetCamZ = computeCameraDist(fillRatio);
+      camera.position.z += (targetCamZ - camera.position.z) * camLerp;
+
+      // Display opacity & horizontal menu slide animation
+      let needsRedraw = false;
+      const targetOpacity =
+        phase === 'on'
+          ? 1
+          : phase === 'turning_on' && Math.abs(rigGroup.rotation.y) < 0.24
+          ? 1
+          : 0;
+      if (Math.abs(targetOpacity - anim.screenOpacity) > 0.004) {
+        anim.screenOpacity += (targetOpacity - anim.screenOpacity) * (1 - Math.exp(-8 * dt));
+        needsRedraw = true;
+      } else if (anim.screenOpacity !== targetOpacity) {
+        anim.screenOpacity = targetOpacity;
+        needsRedraw = true;
+      }
+
+      if (Math.abs(anim.menuSlideOffset) > 0.004) {
+        anim.menuSlideOffset *= Math.exp(-12 * dt);
+        needsRedraw = true;
+      } else if (anim.menuSlideOffset !== 0) {
+        anim.menuSlideOffset = 0;
+        needsRedraw = true;
+      }
+
+      if (needsRedraw && dispCanvasRef.current && screenTextureRef.current) {
+        drawDisplay(dispCanvasRef.current, stateRef.current, anim);
+        screenTextureRef.current.needsUpdate = true;
+      }
 
       renderer.render(scene, camera);
+
+      // Project Power_Button world position to 2D canvas % for accurate callout placement
+      if (powerButtonRef.current && onPowerAnchorRef.current) {
+        powerButtonRef.current.getWorldPosition(anchorWorld);
+        anchorWorld.project(camera);
+        const sx = (anchorWorld.x * 0.5 + 0.5) * 100;
+        const sy = (-anchorWorld.y * 0.5 + 0.5) * 100;
+        if (Math.abs(sx - lastAnchorX) > 0.15 || Math.abs(sy - lastAnchorY) > 0.15) {
+          lastAnchorX = sx;
+          lastAnchorY = sy;
+          onPowerAnchorRef.current({ x: sx, y: sy });
+        }
+      }
     };
 
     const io = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
         if (isVisible && !rafId) {
+          clock.getDelta();
           animate();
         }
       },
@@ -660,15 +989,18 @@ export default function OfflockCanvas({ state, viewMode, onAction, onHoverHint }
     return () => {
       io.disconnect();
       cancelAnimationFrame(rafId);
-      renderer.domElement.removeEventListener('pointermove', onPointerMove);
-      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      clearLongPress();
+      dom.removeEventListener('pointermove', onPointerMove);
+      dom.removeEventListener('pointerdown', onPointerDown);
+      dom.removeEventListener('pointerleave', onPointerLeave);
+      dom.removeEventListener('wheel', onWheel);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('resize', onResize);
+      screenTexture.dispose();
       envTexture.dispose();
       renderer.dispose();
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
+      if (container.contains(dom)) container.removeChild(dom);
     };
   }, []);
 

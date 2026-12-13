@@ -1,42 +1,92 @@
+const SFX_FILES = {
+  powerOn: '/sound/coin03.mp3',
+  powerOff: '/sound/jump06.mp3',
+  select: '/sound/select03.mp3',
+  nav: '/sound/select04.mp3',
+  dial: '/sound/select04.mp3',
+};
+
 class SleepSoundEngine {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
+    this.sfxGain = null;
     this.activeSource = null;
+    this.activeNodeGain = null;
     this.lfo = null;
     this.isPlaying = false;
     this.currentType = 'rain';
-    this.volume = 6; // 0..10
-  }
-
-  /** level 0..10 */
-  setVolume(level) {
-    this.volume = Math.max(0, Math.min(10, level));
-    if (this.masterGain) {
-      this.masterGain.gain.setTargetAtTime(this.volume * 0.05, this.ctx.currentTime, 0.05);
-    }
+    this.volumePercent = 60; // 0..100
+    this.sfxBuffers = new Map();
+    this.loadingSfx = new Set();
   }
 
   ensureContext() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioCtx();
+
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.volume * 0.05;
+      this.masterGain.gain.value = (this.volumePercent / 100) * 0.45;
       this.masterGain.connect(this.ctx.destination);
+
+      this.sfxGain = this.ctx.createGain();
+      this.sfxGain.gain.value = Math.max(0.08, (this.volumePercent / 100) * 0.55);
+      this.sfxGain.connect(this.ctx.destination);
+
+      this.preloadSfx();
     }
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      this.ctx.resume().catch(() => {});
     }
   }
 
-  createNoiseBuffer(seconds = 3) {
+  preloadSfx() {
+    const urls = [...new Set(Object.values(SFX_FILES))];
+    urls.forEach((url) => this.loadBuffer(url));
+  }
+
+  async loadBuffer(url) {
+    if (!this.ctx || this.sfxBuffers.has(url) || this.loadingSfx.has(url)) return;
+    this.loadingSfx.add(url);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const arr = await res.arrayBuffer();
+      const decoded = await this.ctx.decodeAudioData(arr);
+      this.sfxBuffers.set(url, decoded);
+    } catch {
+      // ignore decoding failures
+    } finally {
+      this.loadingSfx.delete(url);
+    }
+  }
+
+  /** Set volume in 0..100% range */
+  setVolumePercent(percent) {
+    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    this.volumePercent = clamped;
+    if (this.ctx && this.masterGain) {
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.setTargetAtTime((clamped / 100) * 0.45, now, 0.04);
+      if (this.sfxGain) {
+        this.sfxGain.gain.setTargetAtTime(Math.max(0.05, (clamped / 100) * 0.55), now, 0.04);
+      }
+    }
+  }
+
+  /** Legacy helper 0..10 */
+  setVolume(level) {
+    this.setVolumePercent(level * 10);
+  }
+
+  createNoiseBuffer(seconds = 4) {
     const sampleRate = this.ctx.sampleRate;
     const length = sampleRate * seconds;
     const buffer = this.ctx.createBuffer(1, length, sampleRate);
     const data = buffer.getChannelData(0);
 
-    // Pink-ish noise for warmer, softer sleep sound
+    // Warm pink-tinted noise buffer for comfortable sleep listening
     let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
     for (let i = 0; i < length; i++) {
       const white = Math.random() * 2 - 1;
@@ -52,27 +102,55 @@ class SleepSoundEngine {
     return buffer;
   }
 
-  stop() {
-    if (this.activeSource) {
-      try {
-        this.activeSource.stop();
-        this.activeSource.disconnect();
-      } catch {}
-      this.activeSource = null;
-    }
-    if (this.lfo) {
-      try {
-        this.lfo.stop();
-        this.lfo.disconnect();
-      } catch {}
-      this.lfo = null;
-    }
+  stop(fadeSeconds = 0.22) {
+    const src = this.activeSource;
+    const nodeGain = this.activeNodeGain;
+    const lfo = this.lfo;
+    this.activeSource = null;
+    this.activeNodeGain = null;
+    this.lfo = null;
     this.isPlaying = false;
+
+    if (!src) return;
+    if (this.ctx && nodeGain && fadeSeconds > 0) {
+      const now = this.ctx.currentTime;
+      try {
+        nodeGain.gain.cancelScheduledValues(now);
+        nodeGain.gain.setValueAtTime(Math.max(0.0001, nodeGain.gain.value), now);
+        nodeGain.gain.linearRampToValueAtTime(0.0001, now + fadeSeconds);
+      } catch {}
+      setTimeout(() => {
+        try {
+          src.stop();
+          src.disconnect();
+        } catch {}
+        try {
+          lfo?.stop();
+          lfo?.disconnect();
+        } catch {}
+        try {
+          nodeGain.disconnect();
+        } catch {}
+      }, Math.ceil(fadeSeconds * 1000) + 30);
+    } else {
+      try {
+        src.stop();
+        src.disconnect();
+      } catch {}
+      try {
+        lfo?.stop();
+        lfo?.disconnect();
+      } catch {}
+      try {
+        nodeGain?.disconnect();
+      } catch {}
+    }
   }
 
   play(type = 'rain') {
     this.ensureContext();
-    this.stop();
+    // Fade out any previous track cleanly to prevent overlapping playback
+    this.stop(0.18);
     this.currentType = type;
 
     const source = this.ctx.createBufferSource();
@@ -80,6 +158,7 @@ class SleepSoundEngine {
     source.loop = true;
 
     const filter = this.ctx.createBiquadFilter();
+    let lfo = null;
 
     if (type === 'rain') {
       filter.type = 'bandpass';
@@ -88,93 +167,93 @@ class SleepSoundEngine {
     } else if (type === 'wave') {
       filter.type = 'lowpass';
       filter.frequency.value = 520;
-      const lfo = this.ctx.createOscillator();
+      lfo = this.ctx.createOscillator();
       const lfoGain = this.ctx.createGain();
       lfo.frequency.value = 0.16;
       lfoGain.gain.value = 280;
       lfo.connect(lfoGain);
       lfoGain.connect(filter.frequency);
       lfo.start();
-      this.lfo = lfo;
     } else if (type === 'wind') {
       filter.type = 'bandpass';
       filter.frequency.value = 420;
       filter.Q.value = 1.8;
-      const lfo = this.ctx.createOscillator();
+      lfo = this.ctx.createOscillator();
       const lfoGain = this.ctx.createGain();
       lfo.frequency.value = 0.22;
       lfoGain.gain.value = 180;
       lfo.connect(lfoGain);
       lfoGain.connect(filter.frequency);
       lfo.start();
-      this.lfo = lfo;
     } else {
-      // white noise (softened)
       filter.type = 'lowpass';
       filter.frequency.value = 2400;
     }
 
+    // Per-track smooth fade-in node
+    const nodeGain = this.ctx.createGain();
+    const now = this.ctx.currentTime;
+    nodeGain.gain.setValueAtTime(0.0001, now);
+    nodeGain.gain.linearRampToValueAtTime(1.0, now + 0.28);
+
     source.connect(filter);
-    filter.connect(this.masterGain);
+    filter.connect(nodeGain);
+    nodeGain.connect(this.masterGain);
     source.start();
 
     this.activeSource = source;
+    this.activeNodeGain = nodeGain;
+    this.lfo = lfo;
     this.isPlaying = true;
   }
 
   toggle(type) {
     if (this.isPlaying && this.currentType === type) {
-      this.stop();
+      this.stop(0.22);
       return false;
     }
     this.play(type);
     return true;
   }
 
-  playTone(freqStart, freqEnd, duration = 0.05, wave = 'triangle', peak = 0.14, delay = 0) {
+  playToneFallback(kind) {
     try {
-      this.ensureContext();
-      const now = this.ctx.currentTime + delay;
+      const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      osc.type = wave;
-      osc.frequency.setValueAtTime(freqStart, now);
-      if (freqEnd !== freqStart) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
-      }
+      osc.type = kind === 'select' ? 'square' : 'triangle';
+      const f = kind === 'powerOn' ? 660 : kind === 'powerOff' ? 420 : kind === 'dial' ? 980 : 560;
+      osc.frequency.setValueAtTime(f, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      gain.gain.linearRampToValueAtTime(0.1, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.sfxGain);
       osc.start(now);
-      osc.stop(now + duration + 0.01);
-    } catch {
-      // ignore audio errors before user gesture
-    }
+      osc.stop(now + 0.07);
+    } catch {}
   }
 
   playClick(kind = 'nav') {
-    if (kind === 'powerOn') {
-      this.playTone(523.25, 523.25, 0.08, 'triangle', 0.12, 0);
-      this.playTone(659.25, 659.25, 0.08, 'triangle', 0.12, 0.08);
-      this.playTone(783.99, 783.99, 0.16, 'triangle', 0.14, 0.16);
-      return;
+    try {
+      this.ensureContext();
+      const url = SFX_FILES[kind] || SFX_FILES.nav;
+      const buffer = this.sfxBuffers.get(url);
+      if (buffer) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+        if (kind === 'dial') {
+          src.playbackRate.value = 1.25;
+        }
+        src.connect(this.sfxGain);
+        src.start();
+      } else {
+        this.loadBuffer(url);
+        this.playToneFallback(kind);
+      }
+    } catch {
+      // ignore before user gesture
     }
-    if (kind === 'powerOff') {
-      this.playTone(659.25, 392.0, 0.14, 'triangle', 0.12, 0);
-      return;
-    }
-    if (kind === 'select') {
-      this.playTone(620, 880, 0.065, 'square', 0.07, 0);
-      return;
-    }
-    if (kind === 'dial') {
-      this.playTone(1050, 760, 0.025, 'triangle', 0.11, 0);
-      return;
-    }
-    // directional button tactile click
-    this.playTone(560, 410, 0.04, 'triangle', 0.1, 0);
   }
 }
 
