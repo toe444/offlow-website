@@ -4,10 +4,8 @@ import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-export default function FlowrollCanvas({ onQuickClick }) {
+export default function FlowrollCanvas() {
   const mountRef = useRef(null);
-  const onQuickClickRef = useRef(onQuickClick);
-  onQuickClickRef.current = onQuickClick;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -33,34 +31,89 @@ export default function FlowrollCanvas({ onQuickClick }) {
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.12;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTexture;
-    scene.environmentIntensity = 0.65;
+    scene.environmentIntensity = 0.55;
     pmrem.dispose();
 
-    const keyLight = new THREE.DirectionalLight('#fff8ee', 1.35);
-    keyLight.position.set(3.2, 4.8, 4.0);
+    // Warm cozy lighting (soft bedroom mood lamp feel)
+    const hemiLight = new THREE.HemisphereLight('#fff4e3', '#e5ccb0', 1.15);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight('#ffedd4', 1.75);
+    keyLight.position.set(2.4, 5.2, 3.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 14;
+    keyLight.shadow.camera.left = -2.4;
+    keyLight.shadow.camera.right = 2.4;
+    keyLight.shadow.camera.top = 2.4;
+    keyLight.shadow.camera.bottom = -2.4;
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.radius = 6;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#faedd8', 0.55);
-    fillLight.position.set(-3.5, 1.5, 2.5);
-    scene.add(fillLight);
+    const warmMoodLight = new THREE.PointLight('#ffd2a1', 2.2, 9, 1.6);
+    warmMoodLight.position.set(-1.6, 1.8, 2.6);
+    scene.add(warmMoodLight);
 
-    const rimLight = new THREE.DirectionalLight('#ffe4cc', 0.45);
-    rimLight.position.set(0, 3.0, -4.0);
+    const rimLight = new THREE.DirectionalLight('#ffe4c4', 0.5);
+    rimLight.position.set(-2.5, 2.5, -3.5);
     scene.add(rimLight);
+
+    // Subtle soft ground shadow receiver + ambient contact shadow
+    const shadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8),
+      new THREE.ShadowMaterial({ color: '#44281f', opacity: 0.14 })
+    );
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.y = -0.78;
+    shadowPlane.receiveShadow = true;
+    scene.add(shadowPlane);
+
+    // Soft radial contact shadow underneath the pillow for gentle grounding
+    const gradCanvas = document.createElement('canvas');
+    gradCanvas.width = 256;
+    gradCanvas.height = 256;
+    const gctx = gradCanvas.getContext('2d');
+    const grad = gctx.createRadialGradient(128, 128, 12, 128, 128, 124);
+    grad.addColorStop(0, 'rgba(68, 40, 31, 0.22)');
+    grad.addColorStop(0.55, 'rgba(68, 40, 31, 0.08)');
+    grad.addColorStop(1, 'rgba(68, 40, 31, 0)');
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, 256, 256);
+    const contactTex = new THREE.CanvasTexture(gradCanvas);
+    const contactPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.4, 1.85),
+      new THREE.MeshBasicMaterial({
+        map: contactTex,
+        transparent: true,
+        depthWrite: false,
+      })
+    );
+    contactPlane.rotation.x = -Math.PI / 2;
+    contactPlane.rotation.z = 0.56;
+    contactPlane.position.y = -0.77;
+    scene.add(contactPlane);
 
     // Fixed orientation group
     const pivot = new THREE.Group();
-    // Side-elevated angle matching FLOWROLL.png (angled slightly right-down, viewed from above)
     pivot.rotation.set(0.24, -0.58, -0.22);
     scene.add(pivot);
 
-    const softMeshes = [];
+    // Inner bounce group so squash/stretch happens along world vertical & radial axes cleanly
+    const bounceGroup = new THREE.Group();
+    scene.add(bounceGroup);
+    bounceGroup.add(pivot);
+
+    const balloonMeshes = [];
     const pickMeshes = [];
     let modelLoaded = false;
 
@@ -74,7 +127,6 @@ export default function FlowrollCanvas({ onQuickClick }) {
       objLoader.setMaterials(materials);
       objLoader.setPath('/FLOWROLL/');
       objLoader.load('Striped_Neck_Pillow.obj', (obj) => {
-        // OBJ is X = length, Z = up -> rotate so Z-up becomes Y-up
         obj.rotation.x = -Math.PI / 2;
         obj.updateMatrixWorld(true);
 
@@ -93,6 +145,9 @@ export default function FlowrollCanvas({ onQuickClick }) {
         const maxAniso = renderer.capabilities.getMaxAnisotropy();
         normGroup.traverse((child) => {
           if (!child.isMesh) return;
+          child.castShadow = true;
+          child.receiveShadow = true;
+
           const mats = Array.isArray(child.material) ? child.material : [child.material];
           mats.forEach((m) => {
             if (!m) return;
@@ -105,10 +160,11 @@ export default function FlowrollCanvas({ onQuickClick }) {
               m.normalMap.anisotropy = maxAniso;
               m.normalMap.needsUpdate = true;
             }
-            // Keep warm matte linen fabric feel
             if (m.isMeshPhongMaterial) {
-              m.shininess = 6;
-              m.specular.set('#1a1410');
+              m.shininess = 8;
+              m.specular.set('#2b1c14');
+              m.emissive.set('#26150a');
+              m.emissiveIntensity = 0.08;
             }
             m.needsUpdate = true;
           });
@@ -118,25 +174,13 @@ export default function FlowrollCanvas({ onQuickClick }) {
           posAttr.setUsage(THREE.DynamicDrawUsage);
           if (!geo.attributes.normal) geo.computeVertexNormals();
           const normAttr = geo.attributes.normal;
-          normAttr.setUsage(THREE.DynamicDrawUsage);
 
-          const count = posAttr.count;
-          const restPos = Float32Array.from(posAttr.array);
-          const restNorm = Float32Array.from(normAttr.array);
-          const disp = new Float32Array(count * 3);
-          const vel = new Float32Array(count * 3);
-
-          softMeshes.push({
-            mesh: child,
-            geo,
+          balloonMeshes.push({
             posAttr,
-            normAttr,
-            count,
-            restPos,
-            restNorm,
-            disp,
-            vel,
-            active: false,
+            count: posAttr.count,
+            restPos: Float32Array.from(posAttr.array),
+            restNorm: Float32Array.from(normAttr.array),
+            settled: true,
           });
           pickMeshes.push(child);
         });
@@ -145,69 +189,53 @@ export default function FlowrollCanvas({ onQuickClick }) {
       });
     });
 
-    // Pointer & soft slime/jelly proximity tracking
+    // Balloon bounce spring physics (triggered on click)
     const raycaster = new THREE.Raycaster();
-    const pointerNdc = new THREE.Vector2(99, 99);
-    const camDir = new THREE.Vector3();
-    const centerPlane = new THREE.Plane();
-    const planeHit = new THREE.Vector3();
-    const localPoint = new THREE.Vector3();
-    const localDir = new THREE.Vector3();
-    const invMatrix = new THREE.Matrix4();
-    const invNormalMat = new THREE.Matrix3();
+    const pointerNdc = new THREE.Vector2();
 
-    let pointerInside = false;
-    let pointerDown = false;
-    let downInfo = null;
+    // Spring state for squash/stretch & bounce + balloon inflation pulse
+    let squashVal = 0; // negative = squashed down, positive = stretched up
+    let squashVel = 0;
+    let inflateVal = 0; // positive = balloon puff along normals
+    let inflateVel = 0;
+    let hopY = 0;
+    let hopVel = 0;
 
-    // Smoothed world-space hover/poke target
-    const activeTargetWorld = new THREE.Vector3();
-    const activeDirWorld = new THREE.Vector3();
-    let activeStrength = 0;
-
-    const updatePointer = (e) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      pointerInside = true;
-    };
-
-    const onPointerDown = (e) => {
-      updatePointer(e);
-      pointerDown = true;
-      downInfo = { x: e.clientX, y: e.clientY, t: performance.now() };
-    };
-
-    const onPointerMove = (e) => {
-      updatePointer(e);
-    };
-
-    const onPointerUp = (e) => {
-      if (pointerDown && downInfo && onQuickClickRef.current) {
-        const dist = Math.hypot(e.clientX - downInfo.x, e.clientY - downInfo.y);
-        const dt = performance.now() - downInfo.t;
-        if (dist < 6 && dt < 220) {
-          // Only trigger quick click if actually clicking on the pillow
-          raycaster.setFromCamera(pointerNdc, camera);
-          if (raycaster.intersectObjects(pickMeshes, false).length > 0) {
-            onQuickClickRef.current();
-          }
-        }
-      }
-      pointerDown = false;
-      downInfo = null;
-    };
-
-    const onPointerLeave = () => {
-      pointerInside = false;
-      pointerDown = false;
+    const triggerBalloonBounce = () => {
+      // Snappy compression then chewy elastic balloon pop in place
+      squashVal = -0.22;
+      squashVel = 2.6;
+      inflateVal = -0.03;
+      inflateVel = 1.65;
+      hopY = -0.08;
+      hopVel = 2.2;
     };
 
     const dom = renderer.domElement;
-    dom.addEventListener('pointerdown', onPointerDown);
+
+    const onPointerMove = (e) => {
+      if (!modelLoaded) return;
+      const rect = dom.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hit = raycaster.intersectObjects(pickMeshes, false).length > 0;
+      dom.style.cursor = hit ? 'pointer' : 'default';
+    };
+
+    const onPointerDown = (e) => {
+      if (!modelLoaded) return;
+      const rect = dom.getBoundingClientRect();
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      if (raycaster.intersectObjects(pickMeshes, false).length > 0) {
+        triggerBalloonBounce();
+      }
+    };
+
     dom.addEventListener('pointermove', onPointerMove);
-    dom.addEventListener('pointerleave', onPointerLeave);
-    window.addEventListener('pointerup', onPointerUp);
+    dom.addEventListener('pointerdown', onPointerDown);
 
     const onResize = () => {
       if (!container) return;
@@ -217,14 +245,9 @@ export default function FlowrollCanvas({ onQuickClick }) {
     };
     window.addEventListener('resize', onResize);
 
-    // Soft-body simulation parameters (inspired by krisyangdev/jelly)
-    const POKE_RADIUS = 0.68;
-    const STIFFNESS = 0.16;
-    const DAMPING = 0.80;
-
     let rafId = 0;
     let isVisible = true;
-    const tmpV = new THREE.Vector3();
+    let lastTime = performance.now();
 
     const animate = () => {
       if (!isVisible) {
@@ -233,142 +256,61 @@ export default function FlowrollCanvas({ onQuickClick }) {
       }
       rafId = requestAnimationFrame(animate);
 
-      if (modelLoaded) {
-        let targetStrength = 0;
+      const now = performance.now();
+      const dt = Math.min(0.033, (now - lastTime) / 1000);
+      lastTime = now;
 
-        if (pointerInside) {
-          raycaster.setFromCamera(pointerNdc, camera);
-          const hits = raycaster.intersectObjects(pickMeshes, false);
+      // Damped harmonic springs for chewy balloon feel
+      const kSquash = 180;
+      const dSquash = 10.5;
+      squashVel += (-kSquash * squashVal - dSquash * squashVel) * dt;
+      squashVal += squashVel * dt;
 
-          if (hits.length > 0) {
-            const h = hits[0];
-            activeTargetWorld.copy(h.point);
-            if (h.face) {
-              activeDirWorld
-                .copy(h.face.normal)
-                .transformDirection(h.object.matrixWorld)
-                .negate();
-            } else {
-              activeDirWorld.copy(raycaster.ray.direction);
-            }
-            targetStrength = pointerDown ? 0.25 : 0.145;
-            dom.style.cursor = 'pointer';
-          } else {
-            // Proximity check: even when the cursor comes close to the pillow silhouette,
-            // smoothly indent the nearest edge like soft slime/memory foam
-            camera.getWorldDirection(camDir);
-            centerPlane.setFromNormalAndCoplanarPoint(camDir.clone().negate(), pivot.position);
-            if (raycaster.ray.intersectPlane(centerPlane, planeHit)) {
-              const distFromCenter = planeHit.distanceTo(pivot.position);
-              if (distFromCenter < 1.85) {
-                const prox = Math.max(0, 1 - Math.max(0, distFromCenter - 1.1) / 0.75);
-                activeTargetWorld.copy(planeHit);
-                activeDirWorld.copy(raycaster.ray.direction);
-                targetStrength = (pointerDown ? 0.19 : 0.11) * prox;
-              }
-            }
-            dom.style.cursor = 'default';
-          }
-        } else {
-          dom.style.cursor = 'default';
-        }
+      const kInflate = 150;
+      const dInflate = 9.2;
+      inflateVel += (-kInflate * inflateVal - dInflate * inflateVel) * dt;
+      inflateVal += inflateVel * dt;
 
-        activeStrength += (targetStrength - activeStrength) * 0.22;
+      const kHop = 140;
+      const dHop = 11.0;
+      hopVel += (-kHop * hopY - dHop * hopVel) * dt;
+      hopY += hopVel * dt;
 
-        for (let m = 0; m < softMeshes.length; m++) {
-          const sm = softMeshes[m];
-          const shouldCompute = activeStrength > 0.002 || sm.active;
-          if (!shouldCompute) continue;
+      // Volume-preserving squash & stretch on bounceGroup
+      const sy = Math.max(0.75, 1 + squashVal);
+      const sxz = 1 / Math.sqrt(sy);
+      bounceGroup.scale.set(sxz, sy, sxz);
+      bounceGroup.position.y = Math.max(-0.1, hopY);
 
-          invMatrix.copy(sm.mesh.matrixWorld).invert();
-          localPoint.copy(activeTargetWorld).applyMatrix4(invMatrix);
-          invNormalMat.setFromMatrix4(invMatrix);
-          localDir.copy(activeDirWorld).applyMatrix3(invNormalMat).normalize();
+      // Subtle contact shadow response to bounce height
+      const shadowScale = 1 - Math.max(0, bounceGroup.position.y) * 0.45 + Math.max(0, -squashVal) * 0.35;
+      contactPlane.scale.set(shadowScale, shadowScale, 1);
+      contactPlane.material.opacity = Math.max(0.55, 1 - Math.max(0, bounceGroup.position.y) * 0.8);
 
-          // Adjust poke radius into object local scale (~millimetres in OBJ)
-          const objScale = sm.mesh.matrixWorld.getMaxScaleOnAxis() || 1;
-          const localR = POKE_RADIUS / objScale;
-          const localDepth = activeStrength / objScale;
-
-          const { count, restPos, restNorm, disp, vel, posAttr } = sm;
+      // Vertex normal balloon inflation pulse
+      const isInflating = Math.abs(inflateVal) > 0.0005 || Math.abs(inflateVel) > 0.002;
+      if (modelLoaded && isInflating) {
+        // Local scale in OBJ is millimetres (~0.009 normalized)
+        const puff = inflateVal * 8.5;
+        for (let m = 0; m < balloonMeshes.length; m++) {
+          const bm = balloonMeshes[m];
+          const { posAttr, count, restPos, restNorm } = bm;
           const out = posAttr.array;
-          let maxMotion = 0;
-
-          for (let i = 0; i < count; i++) {
-            const i3 = i * 3;
-            const rx = restPos[i3];
-            const ry = restPos[i3 + 1];
-            const rz = restPos[i3 + 2];
-
-            let tx = 0;
-            let ty = 0;
-            let tz = 0;
-
-            if (activeStrength > 0.002) {
-              const dx = rx - localPoint.x;
-              const dy = ry - localPoint.y;
-              const dz = rz - localPoint.z;
-              const d2 = dx * dx + dy * dy + dz * dz;
-
-              if (d2 < localR * localR) {
-                const d = Math.sqrt(d2);
-                const u = d / localR;
-                const t = 1 - u;
-                // Smoothstep falloff matching krisyangdev/jelly poke()
-                const f = t * t * (3 - 2 * t);
-
-                // Push inward along normal/pointer direction + subtle rim bulge
-                const push = -localDepth * f;
-                const bulge = u > 0.48 ? localDepth * 0.18 * Math.sin(((u - 0.48) / 0.52) * Math.PI) : 0;
-
-                const nx = restNorm[i3];
-                const ny = restNorm[i3 + 1];
-                const nz = restNorm[i3 + 2];
-
-                // Combine inward surface normal with cursor press direction
-                const px = nx * 0.72 - localDir.x * 0.28;
-                const py = ny * 0.72 - localDir.y * 0.28;
-                const pz = nz * 0.72 - localDir.z * 0.28;
-                const plen = Math.hypot(px, py, pz) || 1;
-
-                const net = push + bulge;
-                tx = (px / plen) * net;
-                ty = (py / plen) * net;
-                tz = (pz / plen) * net;
-              }
-            }
-
-            // Spring-damper integration (squishy elastic rebound)
-            const vx = (vel[i3] + (tx - disp[i3]) * STIFFNESS) * DAMPING;
-            const vy = (vel[i3 + 1] + (ty - disp[i3 + 1]) * STIFFNESS) * DAMPING;
-            const vz = (vel[i3 + 2] + (tz - disp[i3 + 2]) * STIFFNESS) * DAMPING;
-
-            vel[i3] = vx;
-            vel[i3 + 1] = vy;
-            vel[i3 + 2] = vz;
-
-            disp[i3] += vx;
-            disp[i3 + 1] += vy;
-            disp[i3 + 2] += vz;
-
-            out[i3] = rx + disp[i3];
-            out[i3 + 1] = ry + disp[i3 + 1];
-            out[i3 + 2] = rz + disp[i3 + 2];
-
-            const mMag = Math.abs(disp[i3]) + Math.abs(disp[i3 + 1]) + Math.abs(disp[i3 + 2]) +
-              Math.abs(vx) + Math.abs(vy) + Math.abs(vz);
-            if (mMag > maxMotion) maxMotion = mMag;
+          for (let i = 0; i < count * 3; i += 3) {
+            out[i] = restPos[i] + restNorm[i] * puff;
+            out[i + 1] = restPos[i + 1] + restNorm[i + 1] * puff;
+            out[i + 2] = restPos[i + 2] + restNorm[i + 2] * puff;
           }
-
           posAttr.needsUpdate = true;
-          if (maxMotion > 0.0005) {
-            sm.geo.computeVertexNormals();
-            sm.active = true;
-          } else {
-            // Restore exact clean rest normals once settled
-            sm.normAttr.array.set(sm.restNorm);
-            sm.normAttr.needsUpdate = true;
-            sm.active = false;
+          bm.settled = false;
+        }
+      } else if (modelLoaded) {
+        for (let m = 0; m < balloonMeshes.length; m++) {
+          const bm = balloonMeshes[m];
+          if (!bm.settled) {
+            bm.posAttr.array.set(bm.restPos);
+            bm.posAttr.needsUpdate = true;
+            bm.settled = true;
           }
         }
       }
@@ -379,7 +321,10 @@ export default function FlowrollCanvas({ onQuickClick }) {
     const io = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        if (isVisible && !rafId) animate();
+        if (isVisible && !rafId) {
+          lastTime = performance.now();
+          animate();
+        }
       },
       { rootMargin: '150px 0px' }
     );
@@ -389,16 +334,15 @@ export default function FlowrollCanvas({ onQuickClick }) {
     return () => {
       io.disconnect();
       cancelAnimationFrame(rafId);
-      dom.removeEventListener('pointerdown', onPointerDown);
       dom.removeEventListener('pointermove', onPointerMove);
-      dom.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('pointerup', onPointerUp);
+      dom.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('resize', onResize);
+      contactTex.dispose();
       envTexture.dispose();
       renderer.dispose();
       if (container.contains(dom)) container.removeChild(dom);
     };
   }, []);
 
-  return <div ref={mountRef} className="flowroll-canvas-mount" aria-label="FLOWROLL 3D 인터랙티브 모델" />;
+  return <div ref={mountRef} className="flowroll-canvas-mount" aria-label="FLOWROLL 3D 인터랙티브 베개" />;
 }

@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { ArrowLeft, ArrowUpRight, Power, RotateCw } from 'lucide-react';
 import OfflockCanvas from './OfflockCanvas';
-import PixelDropTitle from './PixelDropTitle';
 import { MASSAGE_LEVELS, SOUND_TRACKS } from '../data/content';
 import { soundEngine } from '../utils/soundEngine';
 import './OfflockSection.css';
@@ -154,11 +153,7 @@ export default function OfflockSection({ onOpenProduct }) {
     <section id="offlock" className="offlock-section" data-nav-theme="dark">
       <div className="offlock-section__container">
         <header className="offlock-header">
-          <PixelDropTitle
-            text="OFFLOCK"
-            className="offlock-header__title"
-            accentColor="#b8e6c4"
-          />
+          <h2 className="offlock-header__title">OFFLOCK</h2>
           <p className="offlock-header__lead">화면을 내려놓고, 휴식을 조작하다.</p>
           <p className="offlock-header__sub">
             스마트폰을 다시 켜지 않아도 괜찮아요.

@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, ArrowUpRight, Film } from 'lucide-react';
 import { FLOWROLL_FEATURES, FLOWROLL_REVIEWS } from '../data/content';
 import FlowrollCanvas from './FlowrollCanvas';
-import PixelDropTitle from './PixelDropTitle';
 import './FlowrollSection.css';
 
 export default function FlowrollSection({ onOpenProduct }) {
@@ -89,11 +88,7 @@ export default function FlowrollSection({ onOpenProduct }) {
       <div className="flowroll-section__container">
         {/* Top Intro */}
         <header className="flowroll-header reveal-up is-visible">
-          <PixelDropTitle
-            text="FLOWROLL"
-            className="flowroll-header__title"
-            accentColor="#dc5838"
-          />
+          <h2 className="flowroll-header__title">FLOWROLL</h2>
           <p className="flowroll-header__lead">하루의 끝을 감싸는 편안함.</p>
           <p className="flowroll-header__sub">
             디지털 자극은 줄이고, 몸과 마음은 편안하게.
@@ -109,10 +104,6 @@ export default function FlowrollSection({ onOpenProduct }) {
           </div>
 
           <div className="flowroll-center">
-            <div className="flowroll-bg-type" aria-hidden="true">
-              FLOWROLL
-            </div>
-
             {/* Circular Radial Tick Ring SVG */}
             <svg
               className={`flowroll-ring ${activeFeature ? 'is-focused' : ''}`}
@@ -149,7 +140,7 @@ export default function FlowrollSection({ onOpenProduct }) {
               className={`flowroll-product-btn ${inView ? 'is-settled' : ''}`}
               aria-label="FLOWROLL 3D 인터랙티브 베개"
             >
-              <FlowrollCanvas onQuickClick={() => onOpenProduct('flowroll')} />
+              <FlowrollCanvas />
 
               {activeFeature && (
                 <span

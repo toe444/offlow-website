@@ -187,7 +187,7 @@
   scrollbar-width: none;
   cursor: grab;
   user-select: none;
-  outline-offset: -4px;
+  touch-action: pan-y;
 }
 
 .lifestyle-strip::-webkit-scrollbar {

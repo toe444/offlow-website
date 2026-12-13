@@ -18,10 +18,17 @@ export default function BrandSection() {
   const stripRef = useRef(null);
   const [storyVisible, setStoryVisible] = useState(false);
   const [stripInView, setStripInView] = useState(false);
-  const [stripHover, setStripHover] = useState(false);
-  const [stripFocus, setStripFocus] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const dragState = useRef({ startX: 0, scrollLeft: 0 });
+
+  const stripMotionRef = useRef({
+    pos: 0,
+    vel: 0,
+    dragging: false,
+    startX: 0,
+    lastX: 0,
+    startPos: 0,
+    moved: 0,
+  });
 
   useEffect(() => {
     const el = storyRef.current;
@@ -70,40 +77,82 @@ export default function BrandSection() {
     };
   }, []);
 
-  // Slow auto drift. Pauses offscreen, on hover/focus/drag, or reduced motion.
+  // Continuous seamless infinite flow with smooth inertia (never stops on click)
   useEffect(() => {
     const el = stripRef.current;
     if (!el || !stripInView) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || stripHover || stripFocus || isDragging) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const st = stripMotionRef.current;
+    st.pos = el.scrollLeft;
+
     let raf = 0;
     const tick = () => {
-      el.scrollLeft += 0.6;
-      // the scene list is rendered twice, so wrap seamlessly at the midpoint
-      if (el.scrollLeft >= el.scrollWidth / 2) el.scrollLeft -= el.scrollWidth / 2;
+      const half = el.scrollWidth / 2;
+      if (half > 0) {
+        if (!st.dragging) {
+          // Smooth inertia decay + continuous forward flow
+          st.vel *= 0.93;
+          if (Math.abs(st.vel) < 0.02) st.vel = 0;
+          st.pos += 0.72 + st.vel;
+        }
+        if (st.pos >= half) st.pos -= half;
+        if (st.pos < 0) st.pos += half;
+        el.scrollLeft = st.pos;
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [stripInView, stripHover, stripFocus, isDragging]);
+  }, [stripInView]);
 
-  const onStripMouseDown = (e) => {
-    if (!stripRef.current) return;
+  const onStripPointerDown = (e) => {
+    const el = stripRef.current;
+    if (!el) return;
+    const st = stripMotionRef.current;
+    st.dragging = true;
+    st.startX = e.clientX;
+    st.lastX = e.clientX;
+    st.startPos = st.pos;
+    st.moved = 0;
+    st.vel = 0;
     setIsDragging(true);
-    dragState.current = {
-      startX: e.pageX - stripRef.current.offsetLeft,
-      scrollLeft: stripRef.current.scrollLeft,
-    };
+    el.setPointerCapture?.(e.pointerId);
   };
 
-  const onStripMouseMove = (e) => {
-    if (!isDragging || !stripRef.current) return;
-    e.preventDefault();
-    const x = e.pageX - stripRef.current.offsetLeft;
-    stripRef.current.scrollLeft = dragState.current.scrollLeft - (x - dragState.current.startX) * 1.4;
+  const onStripPointerMove = (e) => {
+    const el = stripRef.current;
+    const st = stripMotionRef.current;
+    if (!st.dragging || !el) return;
+    const dxTotal = e.clientX - st.startX;
+    const dxStep = e.clientX - st.lastX;
+    st.lastX = e.clientX;
+    st.moved = Math.max(st.moved, Math.abs(dxTotal));
+
+    const half = el.scrollWidth / 2;
+    let nextPos = st.startPos - dxTotal * 1.15;
+    if (half > 0) {
+      nextPos = ((nextPos % half) + half) % half;
+    }
+    st.pos = nextPos;
+    st.vel = -dxStep * 0.65;
+    el.scrollLeft = st.pos;
   };
 
-  const stopDragging = () => setIsDragging(false);
+  const stopDragging = (e) => {
+    const el = stripRef.current;
+    const st = stripMotionRef.current;
+    if (!st.dragging) return;
+    st.dragging = false;
+    setIsDragging(false);
+    if (el && e?.pointerId !== undefined && el.hasPointerCapture?.(e.pointerId)) {
+      el.releasePointerCapture(e.pointerId);
+    }
+    // Gentle smooth glide forward when clicked without dragging
+    if (st.moved < 6) {
+      st.vel += 9.5;
+    }
+  };
 
   return (
     <section id="brand" className="brand-section" data-nav-theme="light">
@@ -168,18 +217,11 @@ export default function BrandSection() {
           <div
             ref={stripRef}
             className={`lifestyle-strip ${isDragging ? 'is-dragging' : ''}`}
-            tabIndex={0}
-            aria-label="라이프스타일 이미지 스트립 (드래그 또는 가로 스크롤로 탐색)"
-            onMouseEnter={() => setStripHover(true)}
-            onMouseLeave={() => {
-              setStripHover(false);
-              stopDragging();
-            }}
-            onFocus={() => setStripFocus(true)}
-            onBlur={() => setStripFocus(false)}
-            onMouseDown={onStripMouseDown}
-            onMouseMove={onStripMouseMove}
-            onMouseUp={stopDragging}
+            aria-label="라이프스타일 이미지 스트립 (드래그 또는 클릭으로 부드럽게 탐색)"
+            onPointerDown={onStripPointerDown}
+            onPointerMove={onStripPointerMove}
+            onPointerUp={stopDragging}
+            onPointerCancel={stopDragging}
           >
             {[...LIFESTYLE_SCENES, ...LIFESTYLE_SCENES].map((scene, idx) => (
               <figure key={`${scene.id}-${idx}`} className="lifestyle-card">
@@ -193,7 +235,6 @@ export default function BrandSection() {
                     <span className="lifestyle-card__placeholder">{scene.sceneLabel}</span>
                   )}
                 </div>
-                <figcaption className="lifestyle-card__caption">{scene.caption}</figcaption>
               </figure>
             ))}
           </div>
