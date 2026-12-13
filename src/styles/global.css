@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Better VCR';
+  src: url('/fonts/BetterVCR.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --color-green: #216a50;
   --color-mint: #b8e6c4; /* lightened brand green for text on #216a50 */
@@ -11,7 +19,7 @@
 
   --font-sans: 'Pretendard Variable', Pretendard, 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-display: 'DM Sans', 'Pretendard Variable', Pretendard, sans-serif;
-  --font-pixel: 'Silkscreen', 'Courier New', monospace;
+  --font-pixel: 'Better VCR', 'Silkscreen', 'Courier New', monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);

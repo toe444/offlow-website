@@ -1,0 +1,35 @@
+# linen fabric: colour + normal map (map_Bump = tangent-space normal map), tile = 40 mm
+
+newmtl cream
+Ka 0 0 0
+Kd 1 1 1
+Ks 0.03 0.03 0.03
+Ns 4
+d 1
+illum 2
+Pr 0.9
+map_Kd textures/linen_cream.jpg
+map_Bump textures/linen_normal.png
+
+newmtl orange
+Ka 0 0 0
+Kd 1 1 1
+Ks 0.03 0.03 0.03
+Ns 4
+d 1
+illum 2
+Pr 0.9
+map_Kd textures/linen_orange.jpg
+map_Bump textures/linen_normal.png
+
+newmtl green
+Ka 0 0 0
+Kd 1 1 1
+Ks 0.03 0.03 0.03
+Ns 4
+d 1
+illum 2
+Pr 0.9
+map_Kd textures/linen_green.jpg
+map_Bump textures/linen_normal.png
+

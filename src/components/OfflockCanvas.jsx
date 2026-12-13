@@ -79,7 +79,7 @@ function drawRetroDisplay(canvas, state) {
 
   // Top Status Bar (matches OFFLOCK UI.png)
   ctx.fillStyle = '#faedd8';
-  ctx.font = '15px "Silkscreen", monospace';
+  ctx.font = '14px "Better VCR", "Silkscreen", monospace';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText(state.soundPlaying ? '♪ ON' : '♪ OFF', 24, 30);
@@ -96,7 +96,7 @@ function drawRetroDisplay(canvas, state) {
   ctx.stroke();
 
   ctx.fillStyle = '#faedd8';
-  ctx.font = '14px "Silkscreen", monospace';
+  ctx.font = '13px "Better VCR", "Silkscreen", monospace';
   ctx.textAlign = 'left';
   ctx.fillText(state.screen === 'menu' ? 'OFFLOCK' : '◀ BACK', 24, h - 28);
 
@@ -117,7 +117,7 @@ function drawRetroDisplay(canvas, state) {
 
     // Left / Right previews
     ctx.fillStyle = 'rgba(250, 237, 216, 0.45)';
-    ctx.font = '12px "Silkscreen", monospace';
+    ctx.font = '11px "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(prev.short, 84, 185);
     ctx.fillText(next.short, w - 84, 185);
@@ -141,7 +141,7 @@ function drawRetroDisplay(canvas, state) {
     } else if (active.id === 'massage') {
       ctx.fillRect(w / 2 - 34, 158, 68, 14);
       ctx.fillRect(w / 2 - 34, 140, 20, 16);
-      ctx.font = 'bold 16px "Silkscreen", monospace';
+      ctx.font = 'bold 15px "Better VCR", "Silkscreen", monospace';
       ctx.fillText('Z z', w / 2 + 20, 132);
     } else if (active.id === 'sound') {
       ctx.fillRect(w / 2 - 22, 150, 14, 24);
@@ -179,7 +179,7 @@ function drawRetroDisplay(canvas, state) {
     ctx.fillText('온도 조절', w / 2, 86);
 
     ctx.fillStyle = '#faedd8';
-    ctx.font = 'bold 54px "Silkscreen", monospace';
+    ctx.font = '46px "Better VCR", "Silkscreen", monospace';
     ctx.fillText(`${state.targetTemp}°C`, w / 2, 166);
 
     ctx.fillStyle = 'rgba(250, 237, 216, 0.72)';
@@ -240,7 +240,7 @@ function drawRetroDisplay(canvas, state) {
 
     // volume bar (left / right buttons)
     ctx.fillStyle = 'rgba(250, 237, 216, 0.7)';
-    ctx.font = '12px "Silkscreen", monospace';
+    ctx.font = '11px "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'left';
     ctx.fillText('VOL', 72, 286);
     for (let i = 0; i < 10; i++) {
@@ -282,7 +282,7 @@ function drawRetroDisplay(canvas, state) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#dc5838';
-    ctx.font = 'bold 22px "Silkscreen", monospace';
+    ctx.font = '20px "Better VCR", "Silkscreen", monospace';
     ctx.fillText('RANKING', w / 2, 76);
 
     // DEMO tag
@@ -290,7 +290,7 @@ function drawRetroDisplay(canvas, state) {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(w - 96, 64, 58, 22);
     ctx.fillStyle = 'rgba(250, 237, 216, 0.8)';
-    ctx.font = '11px "Silkscreen", monospace';
+    ctx.font = '10px "Better VCR", "Silkscreen", monospace';
     ctx.fillText('DEMO', w - 67, 76);
 
     const rows = [
@@ -301,7 +301,7 @@ function drawRetroDisplay(canvas, state) {
     rows.forEach(([rank, name, days], i) => {
       const y = 124 + i * 36;
       ctx.fillStyle = i === 0 ? '#dc5838' : '#faedd8';
-      ctx.font = '20px "Silkscreen", monospace';
+      ctx.font = '18px "Better VCR", "Silkscreen", monospace';
       ctx.textAlign = 'left';
       ctx.fillText(rank, 84, y);
       ctx.fillText(name, 130, y);
@@ -320,7 +320,7 @@ function drawRetroDisplay(canvas, state) {
     ctx.strokeStyle = '#faedd8';
     ctx.strokeRect(72, 242, w - 144, 38);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '20px "Silkscreen", monospace';
+    ctx.font = '18px "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'left';
     ctx.fillText('YOU #7', 88, 262);
     ctx.textAlign = 'right';
@@ -328,7 +328,7 @@ function drawRetroDisplay(canvas, state) {
 
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(250, 237, 216, 0.75)';
-    ctx.font = '13px "Silkscreen", monospace';
+    ctx.font = '12px "Better VCR", "Silkscreen", monospace';
     ctx.fillText(`${state.challengeDays} / 30 DAYS  STREAK 5D`, w / 2, 302);
 
     ctx.fillStyle = 'rgba(250, 237, 216, 0.55)';
@@ -366,8 +366,8 @@ export default function OfflockCanvas({ state, viewMode, onAction, onHoverHint }
   useEffect(() => {
     let alive = true;
     Promise.all([
+      document.fonts.load('20px "Better VCR"'),
       document.fonts.load('20px "Silkscreen"'),
-      document.fonts.load('bold 20px "Silkscreen"'),
       document.fonts.load('16px "Pretendard Variable"'),
     ])
       .catch(() => {})

@@ -130,6 +130,52 @@ class SleepSoundEngine {
     this.play(type);
     return true;
   }
+
+  playTone(freqStart, freqEnd, duration = 0.05, wave = 'triangle', peak = 0.14, delay = 0) {
+    try {
+      this.ensureContext();
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freqStart, now);
+      if (freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.01);
+    } catch {
+      // ignore audio errors before user gesture
+    }
+  }
+
+  playClick(kind = 'nav') {
+    if (kind === 'powerOn') {
+      this.playTone(523.25, 523.25, 0.08, 'triangle', 0.12, 0);
+      this.playTone(659.25, 659.25, 0.08, 'triangle', 0.12, 0.08);
+      this.playTone(783.99, 783.99, 0.16, 'triangle', 0.14, 0.16);
+      return;
+    }
+    if (kind === 'powerOff') {
+      this.playTone(659.25, 392.0, 0.14, 'triangle', 0.12, 0);
+      return;
+    }
+    if (kind === 'select') {
+      this.playTone(620, 880, 0.065, 'square', 0.07, 0);
+      return;
+    }
+    if (kind === 'dial') {
+      this.playTone(1050, 760, 0.025, 'triangle', 0.11, 0);
+      return;
+    }
+    // directional button tactile click
+    this.playTone(560, 410, 0.04, 'triangle', 0.1, 0);
+  }
 }
 
 export const soundEngine = new SleepSoundEngine();

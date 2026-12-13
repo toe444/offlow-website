@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { ArrowLeft, ArrowUpRight, Power, RotateCw } from 'lucide-react';
 import OfflockCanvas from './OfflockCanvas';
+import PixelDropTitle from './PixelDropTitle';
 import { MASSAGE_LEVELS, SOUND_TRACKS } from '../data/content';
 import { soundEngine } from '../utils/soundEngine';
 import './OfflockSection.css';
@@ -25,6 +26,9 @@ export default function OfflockSection({ onOpenProduct }) {
     challengeDays: 12,
   });
 
+  const remoteRef = useRef(remoteState);
+  remoteRef.current = remoteState;
+
   // Boot sequence timer
   useEffect(() => {
     if (!remoteState.powerOn || !remoteState.booting) return;
@@ -40,6 +44,15 @@ export default function OfflockSection({ onOpenProduct }) {
   }, [remoteState.powerOn]);
 
   const handleControlAction = useCallback((ctrl, dir = 1) => {
+    const cur = remoteRef.current;
+    if (ctrl === 'power') {
+      soundEngine.playClick(cur.powerOn ? 'powerOff' : 'powerOn');
+    } else if (cur.powerOn && !cur.booting) {
+      if (ctrl === 'dial') soundEngine.playClick('dial');
+      else if (ctrl === 'center') soundEngine.playClick('select');
+      else soundEngine.playClick('nav');
+    }
+
     setRemoteState((prev) => {
       if (ctrl === 'power') {
         const nextPower = !prev.powerOn;
@@ -141,8 +154,11 @@ export default function OfflockSection({ onOpenProduct }) {
     <section id="offlock" className="offlock-section" data-nav-theme="dark">
       <div className="offlock-section__container">
         <header className="offlock-header">
-          <p className="offlock-header__eyebrow">OFFLOW 스마트 수면 컬렉션 02</p>
-          <h2 className="offlock-header__title">OFFLOCK</h2>
+          <PixelDropTitle
+            text="OFFLOCK"
+            className="offlock-header__title"
+            accentColor="#b8e6c4"
+          />
           <p className="offlock-header__lead">화면을 내려놓고, 휴식을 조작하다.</p>
           <p className="offlock-header__sub">
             스마트폰을 다시 켜지 않아도 괜찮아요.
@@ -165,7 +181,10 @@ export default function OfflockSection({ onOpenProduct }) {
               <button
                 type="button"
                 className="offlock-back-btn"
-                onClick={() => setRemoteState((prev) => ({ ...prev, screen: 'menu' }))}
+                onClick={() => {
+                  soundEngine.playClick('select');
+                  setRemoteState((prev) => ({ ...prev, screen: 'menu' }));
+                }}
               >
                 <ArrowLeft size={16} />
                 <span>메인 메뉴로 돌아가기</span>
@@ -212,7 +231,10 @@ export default function OfflockSection({ onOpenProduct }) {
                 <button
                   type="button"
                   className="offlock-ctrl-pill"
-                  onClick={() => setViewMode((v) => (v === 'front' ? 'dial' : 'front'))}
+                  onClick={() => {
+                    soundEngine.playClick('nav');
+                    setViewMode((v) => (v === 'front' ? 'dial' : 'front'));
+                  }}
                 >
                   <RotateCw size={16} />
                   <span>{viewMode === 'front' ? '측면 다이얼 보기' : '정면 화면 보기'}</span>

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, ArrowUpRight, Film } from 'lucide-react';
 import { FLOWROLL_FEATURES, FLOWROLL_REVIEWS } from '../data/content';
+import FlowrollCanvas from './FlowrollCanvas';
+import PixelDropTitle from './PixelDropTitle';
 import './FlowrollSection.css';
 
 export default function FlowrollSection({ onOpenProduct }) {
@@ -87,8 +89,11 @@ export default function FlowrollSection({ onOpenProduct }) {
       <div className="flowroll-section__container">
         {/* Top Intro */}
         <header className="flowroll-header reveal-up is-visible">
-          <p className="flowroll-header__eyebrow">OFFLOW 스마트 수면 컬렉션 01</p>
-          <h2 className="flowroll-header__title">FLOWROLL</h2>
+          <PixelDropTitle
+            text="FLOWROLL"
+            className="flowroll-header__title"
+            accentColor="#dc5838"
+          />
           <p className="flowroll-header__lead">하루의 끝을 감싸는 편안함.</p>
           <p className="flowroll-header__sub">
             디지털 자극은 줄이고, 몸과 마음은 편안하게.
@@ -140,17 +145,11 @@ export default function FlowrollSection({ onOpenProduct }) {
               })}
             </svg>
 
-            <button
-              type="button"
-              className="flowroll-product-btn"
-              onClick={() => onOpenProduct('flowroll')}
-              aria-label="FLOWROLL 상품 구매 페이지로 이동"
+            <div
+              className={`flowroll-product-btn ${inView ? 'is-settled' : ''}`}
+              aria-label="FLOWROLL 3D 인터랙티브 베개"
             >
-              <img
-                src="/FLOWROLL.png"
-                alt="FLOWROLL 스마트 수면 베개"
-                className={`flowroll-product-img ${inView ? 'is-settled' : ''}`}
-              />
+              <FlowrollCanvas onQuickClick={() => onOpenProduct('flowroll')} />
 
               {activeFeature && (
                 <span
@@ -164,7 +163,7 @@ export default function FlowrollSection({ onOpenProduct }) {
                   <span className="flowroll-hotspot__label">{activeFeature.title}</span>
                 </span>
               )}
-            </button>
+            </div>
           </div>
 
           <div className="flowroll-features-col flowroll-features-col--right">
