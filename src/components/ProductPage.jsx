@@ -217,10 +217,10 @@ function OfflockOrbitViewer() {
 }
 
 const FLOWROLL_DETAIL_IMAGES = [
-  { src: '/detail/flowroll-detail-01.webp', alt: 'Rest Begins With FLOWROLL' },
-  { src: '/detail/flowroll-detail-02.jpg', alt: 'OFFLOW FLOWROLL 추천 대상 및 취침 습관' },
-  { src: '/detail/flowroll-detail-03.webp', alt: '01. 누워 있는 것만으로 Digital detox' },
-  { src: '/detail/flowroll-detail-04.png', alt: 'FLOWROLL 기능 및 구성 안내' },
+  { src: '/detail/KakaoTalk_20261214_203912107.webp', alt: 'Rest Begins With FLOWROLL 영상' },
+  { src: '/detail/KakaoTalk_20261214_203912107_01.png', alt: 'OFFLOW FLOWROLL 추천 대상 및 취침 습관' },
+  { src: '/detail/KakaoTalk_20261214_203912107_02.webp', alt: '01. 누워 있는 것만으로 Digital detox' },
+  { src: '/detail/KakaoTalk_20261214_203912107_03.png', alt: 'FLOWROLL 기능, 패키지, 사용법 및 사양 안내' },
 ];
 
 const FLOWROLL_QNA = [
@@ -389,7 +389,6 @@ export default function ProductPage({
                     src={img.src}
                     alt={img.alt}
                     className="product-detail-images__img"
-                    loading="lazy"
                     decoding="async"
                   />
                 ))}
