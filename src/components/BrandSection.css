@@ -150,7 +150,13 @@
 
 .brand-lifestyle__head {
   padding: 0 var(--gutter);
+  margin-left: auto;
   max-width: calc(100% - var(--gutter));
+  text-align: right;
+}
+
+.brand-lifestyle__head .brand-lead {
+  margin-left: auto;
 }
 
 .lifestyle-stage {
@@ -281,6 +287,14 @@
 /* ---------- Brand colour: colour is the design ---------- */
 .brand-colors {
   padding-bottom: 0;
+}
+
+.brand-colors__head {
+  text-align: right;
+}
+
+.brand-colors__head .brand-lead {
+  margin-left: auto;
 }
 
 .color-blocks {

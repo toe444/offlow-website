@@ -5,7 +5,7 @@
   flex-direction: column;
   background-color: var(--color-ivory);
   color: var(--color-brown);
-  padding: clamp(88px, 10svh, 132px) var(--gutter) clamp(64px, 8svh, 108px);
+  padding: clamp(54px, 6svh, 80px) var(--gutter) clamp(24px, 3svh, 40px);
   overflow: hidden;
 }
 
@@ -14,12 +14,15 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
 }
 
 /* ---------- Header: left-aligned on the grid ---------- */
 .flowroll-header {
-  max-width: min(760px, 60vw);
-  margin-bottom: clamp(8px, 2svh, 28px);
+  max-width: min(460px, 34vw);
+  margin-bottom: 0;
+  position: relative;
+  z-index: 4;
 }
 
 .flowroll-header__eyebrow {
@@ -53,26 +56,31 @@
   line-height: 1.65;
 }
 
-/* ---------- Stage: features spread to both screen edges ---------- */
+/* ---------- Stage: features spread to both screen edges, pillow lifted high ---------- */
 .flowroll-stage {
   display: grid;
-  grid-template-columns: minmax(240px, 1fr) minmax(0, 1.9fr) minmax(240px, 1fr);
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 2.05fr) minmax(240px, 1fr);
   align-items: center;
   gap: clamp(20px, 2.6vw, 52px);
   flex: 1;
-  margin: clamp(0px, 1svh, 12px) 0 clamp(24px, 4svh, 48px);
-  min-height: min(44svh, 460px);
+  margin: clamp(-145px, -12.5svh, -85px) 0 clamp(6px, 1.2svh, 16px);
+  min-height: min(46svh, 500px);
 }
 
 .flowroll-features-col {
   display: flex;
   flex-direction: column;
-  gap: clamp(20px, 3svh, 40px);
+  gap: clamp(16px, 2.4svh, 32px);
   z-index: 3;
+}
+
+.flowroll-features-col--left {
+  padding-top: clamp(110px, 11.5svh, 155px);
 }
 
 .flowroll-features-col--right {
   text-align: left;
+  padding-top: clamp(30px, 3.5svh, 56px);
 }
 
 .flowroll-feature {
@@ -166,26 +174,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: min(42svh, 440px);
-}
-
-.flowroll-bg-type {
-  position: absolute;
-  font-family: var(--font-display);
-  font-size: clamp(4.2rem, 10vw, 13rem);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1;
-  color: rgba(68, 40, 31, 0.055);
-  user-select: none;
-  pointer-events: none;
-  white-space: nowrap;
+  min-height: clamp(360px, 50svh, 520px);
 }
 
 .flowroll-ring {
   position: absolute;
-  width: min(36vw, 48svh, 520px);
-  height: min(36vw, 48svh, 520px);
+  width: min(38vw, 52svh, 560px);
+  height: min(38vw, 52svh, 560px);
   max-width: 100%;
   pointer-events: none;
   will-change: transform;
@@ -204,8 +199,8 @@
 .flowroll-product-btn {
   position: relative;
   z-index: 2;
-  width: min(100%, 600px);
-  height: clamp(280px, 42svh, 440px);
+  width: min(100%, 660px);
+  height: clamp(340px, 49svh, 510px);
   opacity: 0;
   transform: translateY(32px) scale(0.95);
   transition: opacity 0.9s var(--ease-out-expo), transform 1s var(--ease-out-expo);
@@ -270,7 +265,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
+  position: relative;
+  z-index: 4;
 }
 
 .flowroll-reviews {
@@ -403,10 +400,16 @@
 @media (max-width: 1024px) {
   .flowroll-header {
     max-width: 100%;
+    margin-bottom: 24px;
   }
   .flowroll-stage {
     grid-template-columns: 1fr;
     gap: 28px;
+    margin: 0 0 28px;
+  }
+  .flowroll-features-col--left,
+  .flowroll-features-col--right {
+    padding-top: 0;
   }
   .flowroll-center {
     order: -1;

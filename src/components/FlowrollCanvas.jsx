@@ -18,8 +18,8 @@ export default function FlowrollCanvas() {
       0.1,
       50
     );
-    // Fixed elevated 3/4 view matching the original FLOWROLL presentation angle
-    camera.position.set(0, 1.35, 5.25);
+    // Fixed elevated 3/4 view matching the original FLOWROLL presentation angle (closer for larger presence)
+    camera.position.set(0, 1.25, 4.35);
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({

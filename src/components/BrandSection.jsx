@@ -291,7 +291,7 @@ export default function BrandSection() {
 
       {/* Brand Color: four full-width blocks */}
       <div className="brand-block brand-colors">
-        <div className="brand-wide">
+        <div className="brand-wide brand-colors__head">
           <p className="eyebrow brand-eyebrow">COLOR SYSTEM</p>
           <h2 className="brand-display">BRAND COLOR</h2>
           <p className="brand-lead">
