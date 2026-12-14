@@ -34,8 +34,8 @@
 .flowroll-header__title {
   font-family: var(--font-display);
   font-size: var(--fs-product);
-  font-weight: 500;
-  letter-spacing: -0.045em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   line-height: 1;
   margin-bottom: clamp(14px, 1.6vw, 28px);
 }
@@ -103,8 +103,9 @@
 }
 
 .flowroll-feature__title {
+  font-family: var(--font-title-ko);
   font-size: var(--fs-h3);
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
   margin-bottom: 6px;

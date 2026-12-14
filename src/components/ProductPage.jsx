@@ -1,11 +1,142 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Check, Film, Minus, Plus, RotateCw, ShoppingBag } from 'lucide-react';
-import { FLOWROLL_SPECS } from '../data/content';
+import { Check, ChevronDown, Film, Minus, Plus, RotateCw, ShoppingBag } from 'lucide-react';
+import { FLOWROLL_REVIEWS, FLOWROLL_SPECS } from '../data/content';
 import './ProductPage.css';
+
+function FlowrollOrbitViewer() {
+  const mountRef = useRef(null);
+
+  useEffect(() => {
+    const el = mountRef.current;
+    if (!el) return;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, el.clientWidth / el.clientHeight, 0.1, 50);
+    camera.position.set(1.6, 1.35, 4.4);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(el.clientWidth, el.clientHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    el.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.enableZoom = true;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 7.5;
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTexture;
+    scene.environmentIntensity = 0.55;
+    pmrem.dispose();
+
+    // Same warm cozy lighting used on the main FLOWROLL page
+    scene.add(new THREE.HemisphereLight('#fff4e3', '#e5ccb0', 1.15));
+    const keyLight = new THREE.DirectionalLight('#ffedd4', 1.75);
+    keyLight.position.set(2.4, 5.2, 3.2);
+    scene.add(keyLight);
+
+    const warmMoodLight = new THREE.PointLight('#ffd2a1', 2.2, 9, 1.6);
+    warmMoodLight.position.set(-1.6, 1.8, 2.6);
+    scene.add(warmMoodLight);
+
+    const rimLight = new THREE.DirectionalLight('#ffe4c4', 0.5);
+    rimLight.position.set(-2.5, 2.5, -3.5);
+    scene.add(rimLight);
+
+    const mtlLoader = new MTLLoader();
+    mtlLoader.setPath('/FLOWROLL/');
+    mtlLoader.setResourcePath('/FLOWROLL/');
+    mtlLoader.load('Striped_Neck_Pillow.mtl', (materials) => {
+      materials.preload();
+      const objLoader = new OBJLoader();
+      objLoader.setMaterials(materials);
+      objLoader.setPath('/FLOWROLL/');
+      objLoader.load('Striped_Neck_Pillow.obj', (obj) => {
+        obj.rotation.x = -Math.PI / 2;
+        obj.updateMatrixWorld(true);
+
+        const box = new THREE.Box3().setFromObject(obj);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = 2.85 / maxDim;
+
+        obj.scale.setScalar(scale);
+        obj.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+
+        const maxAniso = renderer.capabilities.getMaxAnisotropy();
+        obj.traverse((child) => {
+          if (!child.isMesh) return;
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            if (!m) return;
+            if (m.map) {
+              m.map.colorSpace = THREE.SRGBColorSpace;
+              m.map.anisotropy = maxAniso;
+              m.map.needsUpdate = true;
+            }
+            if (m.normalMap) {
+              m.normalMap.anisotropy = maxAniso;
+              m.normalMap.needsUpdate = true;
+            }
+            if (m.isMeshPhongMaterial) {
+              m.shininess = 8;
+              m.specular.set('#2b1c14');
+              m.emissive.set('#26150a');
+              m.emissiveIntensity = 0.08;
+            }
+            m.needsUpdate = true;
+          });
+        });
+        scene.add(obj);
+      });
+    });
+
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      controls.update();
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    const onResize = () => {
+      if (!el) return;
+      camera.aspect = el.clientWidth / el.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(el.clientWidth, el.clientHeight);
+    };
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+      controls.dispose();
+      envTexture.dispose();
+      renderer.dispose();
+      if (el.contains(renderer.domElement)) el.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  return <div ref={mountRef} className="product-orbit-canvas" data-lenis-prevent />;
+}
 
 function OfflockOrbitViewer() {
   const mountRef = useRef(null);
@@ -116,6 +247,25 @@ const FLOWROLL_DETAILS = [
   },
 ];
 
+const FLOWROLL_QNA = [
+  {
+    q: '태그리스 취침 모드는 별도의 NFC 태그 접촉이 필요한가요?',
+    a: '아니요. 별도의 태그 접촉 없이 Bluetooth Low Energy 근접 감지를 기반으로 작동하도록 설계되었습니다. 다만 실제 앱 차단 기능은 모바일 운영체제(iOS/Android)의 지원 범위 및 권한 정책에 따라 달라질 수 있습니다.',
+  },
+  {
+    q: 'OFFLOCK 리모컨 없이 스마트폰만으로도 조작할 수 있나요?',
+    a: '네, 전용 앱과 OFFLOCK 리모컨 모두를 통해 온도 조절, 에어셀 안마, 백색소음 기능을 설정할 수 있습니다. 잠들기 전 스마트폰을 다시 켜지 않고 조작하고 싶을 때 OFFLOCK 리모컨을 활용하시면 편리합니다.',
+  },
+  {
+    q: '외부 패브릭 커버는 어떻게 관리하나요?',
+    a: '부드러운 린넨 감성의 외부 패브릭은 마른 천이나 부드러운 브러시로 가볍게 닦아 관리해 주세요. 내부 전자 모듈 보호를 위해 세탁기 사용 및 물 침수는 피해 주세요.',
+  },
+  {
+    q: '온도 조절과 에어셀 안마를 동시에 사용할 수 있나요?',
+    a: '네, 원하는 온도와 에어셀 강도(LOW/MED/HIGH), 백색소음을 함께 조합해 나만의 취침 루틴으로 설정할 수 있습니다.',
+  },
+];
+
 export default function ProductPage({
   activeTab,
   onSwitchTab,
@@ -123,8 +273,9 @@ export default function ProductPage({
   onGoExperience,
 }) {
   const [quantity, setQuantity] = useState(1);
-  const [flowrollGallery, setFlowrollGallery] = useState('main'); // main | curve | pattern
+  const [flowrollGallery, setFlowrollGallery] = useState('3d'); // 3d | main | curve | pattern
   const [offlockMedia, setOfflockMedia] = useState('3d'); // 3d | image
+  const [openQaIdx, setOpenQaIdx] = useState(0);
   const [orderDone, setOrderDone] = useState(false);
 
   const handleBuyDemo = () => {
@@ -163,14 +314,30 @@ export default function ProductPage({
             {/* FLOWROLL Purchase Hero */}
             <section className="product-hero">
               <div className="product-gallery">
-                <div className="product-gallery__stage">
-                  <img
-                    src="/FLOWROLL.png"
-                    alt="FLOWROLL 스마트 수면 베개"
-                    className={`product-gallery__img view-${flowrollGallery}`}
-                  />
+                <div className={`product-gallery__stage ${flowrollGallery === '3d' ? 'is-3d' : ''}`}>
+                  {flowrollGallery === '3d' ? (
+                    <>
+                      <FlowrollOrbitViewer />
+                      <span className="orbit-hint is-light">
+                        <RotateCw size={13} /> 드래그하여 360° 회전 · 스크롤로 확대/축소
+                      </span>
+                    </>
+                  ) : (
+                    <img
+                      src="/FLOWROLL.png"
+                      alt="FLOWROLL 스마트 수면 베개"
+                      className={`product-gallery__img view-${flowrollGallery}`}
+                    />
+                  )}
                 </div>
                 <div className="product-gallery__thumbs">
+                  <button
+                    type="button"
+                    className={`product-thumb ${flowrollGallery === '3d' ? 'is-active' : ''}`}
+                    onClick={() => setFlowrollGallery('3d')}
+                  >
+                    3D 모델 (360°)
+                  </button>
                   <button
                     type="button"
                     className={`product-thumb ${flowrollGallery === 'main' ? 'is-active' : ''}`}
@@ -190,7 +357,7 @@ export default function ProductPage({
                     className={`product-thumb ${flowrollGallery === 'pattern' ? 'is-active' : ''}`}
                     onClick={() => setFlowrollGallery('pattern')}
                   >
-                    스트라이프 · 밴드 디테일
+                    스트라이프 · 밴드 스타일
                   </button>
                 </div>
               </div>
@@ -307,6 +474,58 @@ export default function ProductPage({
                     <dd>{spec.value}</dd>
                   </div>
                 ))}
+              </div>
+            </section>
+
+            {/* Reviews */}
+            <section className="product-reviews">
+              <div className="product-section-head">
+                <h2 className="product-section-title">사용자 리뷰</h2>
+                <span className="product-section-note">
+                  제품 콘셉트를 기반으로 작성된 가상 사용자 리뷰입니다.
+                </span>
+              </div>
+              <div className="product-reviews__grid">
+                {FLOWROLL_REVIEWS.map((rev) => (
+                  <article key={rev.id} className="product-review-item">
+                    <div className="product-review-item__top">
+                      <span className="product-review-item__stars">{rev.rating}</span>
+                      <span className="product-review-item__author">{rev.author}</span>
+                    </div>
+                    <h3>{rev.quote}</h3>
+                    <p>{rev.body}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            {/* Q&A */}
+            <section className="product-qna">
+              <h2 className="product-section-title">Q&amp;A</h2>
+              <div className="product-qna__list">
+                {FLOWROLL_QNA.map((item, idx) => {
+                  const isOpen = openQaIdx === idx;
+                  return (
+                    <div key={item.q} className={`product-qna-item ${isOpen ? 'is-open' : ''}`}>
+                      <button
+                        type="button"
+                        className="product-qna-item__q"
+                        onClick={() => setOpenQaIdx(isOpen ? -1 : idx)}
+                        aria-expanded={isOpen}
+                      >
+                        <span>
+                          <strong>Q.</strong> {item.q}
+                        </span>
+                        <ChevronDown size={18} className="product-qna-item__icon" />
+                      </button>
+                      {isOpen && (
+                        <div className="product-qna-item__a">
+                          <strong>A.</strong> {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </section>
           </>

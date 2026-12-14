@@ -189,9 +189,11 @@ export default function FlowrollCanvas() {
       });
     });
 
-    // Balloon bounce spring physics (triggered on click)
+    // Balloon bounce spring physics (triggered on click) + mouse-follow rotation
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
+    const mouseFollow = { x: 0, y: 0, inside: false };
+    const baseRot = { x: 0.24, y: -0.58, z: -0.22 };
 
     // Spring state for squash/stretch & bounce + balloon inflation pulse
     let squashVal = 0; // negative = squashed down, positive = stretched up
@@ -214,13 +216,22 @@ export default function FlowrollCanvas() {
     const dom = renderer.domElement;
 
     const onPointerMove = (e) => {
-      if (!modelLoaded) return;
       const rect = dom.getBoundingClientRect();
-      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      mouseFollow.x = nx;
+      mouseFollow.y = ny;
+      mouseFollow.inside = true;
+      if (!modelLoaded) return;
+      pointerNdc.set(nx, ny);
       raycaster.setFromCamera(pointerNdc, camera);
       const hit = raycaster.intersectObjects(pickMeshes, false).length > 0;
       dom.style.cursor = hit ? 'pointer' : 'default';
+    };
+
+    const onPointerLeave = () => {
+      mouseFollow.inside = false;
+      dom.style.cursor = 'default';
     };
 
     const onPointerDown = (e) => {
@@ -236,6 +247,7 @@ export default function FlowrollCanvas() {
 
     dom.addEventListener('pointermove', onPointerMove);
     dom.addEventListener('pointerdown', onPointerDown);
+    dom.addEventListener('pointerleave', onPointerLeave);
 
     const onResize = () => {
       if (!container) return;
@@ -281,6 +293,13 @@ export default function FlowrollCanvas() {
       const sxz = 1 / Math.sqrt(sy);
       bounceGroup.scale.set(sxz, sy, sxz);
       bounceGroup.position.y = Math.max(-0.1, hopY);
+
+      // Smooth mouse-follow rotation around fixed base angle
+      const targetRotY = baseRot.y + (mouseFollow.inside ? THREE.MathUtils.clamp(mouseFollow.x, -1, 1) * 0.28 : 0);
+      const targetRotX = baseRot.x + (mouseFollow.inside ? THREE.MathUtils.clamp(-mouseFollow.y, -1, 1) * 0.18 : 0);
+      const rotLerp = 1 - Math.exp(-6.5 * dt);
+      pivot.rotation.y += (targetRotY - pivot.rotation.y) * rotLerp;
+      pivot.rotation.x += (targetRotX - pivot.rotation.x) * rotLerp;
 
       // Subtle contact shadow response to bounce height
       const shadowScale = 1 - Math.max(0, bounceGroup.position.y) * 0.45 + Math.max(0, -squashVal) * 0.35;
@@ -336,6 +355,7 @@ export default function FlowrollCanvas() {
       cancelAnimationFrame(rafId);
       dom.removeEventListener('pointermove', onPointerMove);
       dom.removeEventListener('pointerdown', onPointerDown);
+      dom.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('resize', onResize);
       contactTex.dispose();
       envTexture.dispose();

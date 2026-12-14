@@ -105,228 +105,271 @@ function drawDisplay(canvas, state, animState) {
   ctx.globalAlpha = opacity;
 
   // Dark charcoal retro LCD background matching OFFLOCK UI.png
-  ctx.fillStyle = '#242321';
+  ctx.fillStyle = '#1b1a18';
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle horizontal pixel scanlines
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.022)';
+  // Subtle horizontal pixel scanlines + soft CRT phosphor vignette
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.028)';
   for (let y = 0; y < h; y += 8) {
     ctx.fillRect(0, y, w, 2);
   }
 
+  const setGlow = (color = 'rgba(250, 237, 216, 0.65)', blur = 20) => {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = blur;
+  };
+  const clearGlow = () => {
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+  };
+
   // Boot splash briefly on power on
   if (state.booting) {
+    setGlow('rgba(220, 88, 56, 0.7)', 28);
     ctx.fillStyle = '#dc5838';
-    const bw = 500;
-    const bh = 160;
-    ctx.fillRect((w - bw) / 2, (h - bh) / 2 - 40, bw, bh);
+    const bw = 580;
+    const bh = 185;
+    ctx.fillRect((w - bw) / 2, (h - bh) / 2 - 42, bw, bh);
 
+    setGlow('rgba(250, 237, 216, 0.85)', 24);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '68px "Better VCR", "Silkscreen", monospace';
+    ctx.font = '700 84px "Mona", "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('OFFLOW', w / 2, h / 2 - 38);
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
-    ctx.font = '26px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('LESS SCREEN, MORE DREAM', w / 2, h / 2 + 108);
+    setGlow('rgba(250, 237, 216, 0.5)', 14);
+    ctx.fillStyle = '#faedd8';
+    ctx.font = '400 32px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('☾ LESS SCREEN, MORE DREAM ★', w / 2, h / 2 + 122);
+    clearGlow();
     ctx.restore();
     return;
   }
 
   // Top Status Bar (speaker status + D-day)
+  setGlow('rgba(250, 237, 216, 0.6)', 16);
   ctx.fillStyle = '#faedd8';
-  ctx.font = '32px "Better VCR", "Silkscreen", monospace';
+  ctx.font = '700 40px "Mona", "Better VCR", "Silkscreen", monospace';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillText(state.soundPlaying ? 'SND ON' : 'SND OFF', 54, 72);
+  ctx.fillText(state.soundPlaying ? '♪ ON' : '♪ OFF', 52, 74);
 
   ctx.textAlign = 'right';
-  ctx.fillText(`D-${Math.max(0, 30 - state.challengeDays)}`, w - 54, 72);
+  ctx.fillText(`☾ D-${Math.max(0, 30 - state.challengeDays)}`, w - 52, 74);
 
   // Bottom Status Bar (horizontal rule + current auto date + battery icon)
-  ctx.strokeStyle = 'rgba(250, 237, 216, 0.8)';
+  ctx.strokeStyle = 'rgba(250, 237, 216, 0.85)';
   ctx.lineWidth = 6;
   ctx.beginPath();
-  ctx.moveTo(54, h - 144);
-  ctx.lineTo(w - 54, h - 144);
+  ctx.moveTo(52, h - 148);
+  ctx.lineTo(w - 52, h - 148);
   ctx.stroke();
 
   ctx.fillStyle = '#faedd8';
-  ctx.font = '34px "Better VCR", "Silkscreen", monospace';
+  ctx.font = '700 42px "Mona", "Better VCR", "Silkscreen", monospace';
   ctx.textAlign = 'left';
-  ctx.fillText(getCurrentDateString(), 54, h - 72);
+  ctx.fillText(getCurrentDateString(), 52, h - 74);
 
   // Pixel battery icon bottom right
-  const batX = w - 154;
-  const batY = h - 98;
+  const batX = w - 158;
+  const batY = h - 100;
   ctx.strokeStyle = '#faedd8';
   ctx.lineWidth = 6;
-  ctx.strokeRect(batX, batY, 86, 48);
-  ctx.fillRect(batX + 88, batY + 12, 12, 24);
+  ctx.strokeRect(batX, batY, 90, 50);
+  ctx.fillRect(batX + 92, batY + 13, 12, 24);
   for (let i = 0; i < 4; i++) {
-    ctx.fillRect(batX + 10 + i * 18, batY + 10, 12, 28);
+    ctx.fillRect(batX + 10 + i * 19, batY + 10, 13, 30);
   }
 
   // Center Area
   if (state.volumeOverlay) {
     // Temporary VOLUME overlay triggered by Volume_Dial
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#dc5838';
-    ctx.font = '44px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('VOLUME', w / 2, 250);
+    setGlow('rgba(220, 88, 56, 0.85)', 24);
+    ctx.fillStyle = '#ff7b57';
+    ctx.font = '700 56px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('♪ VOLUME', w / 2, 245);
 
+    setGlow('rgba(250, 237, 216, 0.9)', 28);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '104px "Better VCR", "Silkscreen", monospace';
+    ctx.font = '700 132px "Mona", "Better VCR", "Silkscreen", monospace';
     ctx.fillText(`${state.volume}%`, w / 2, 430);
 
     // 10-segment pixel volume bar
     const barCount = 10;
-    const segW = 68;
+    const segW = 72;
     const segGap = 16;
     const totalW = barCount * segW + (barCount - 1) * segGap;
     const startX = (w - totalW) / 2;
     const filled = Math.round(state.volume / 10);
 
     for (let i = 0; i < barCount; i++) {
-      ctx.fillStyle = i < filled ? '#dc5838' : 'rgba(250, 237, 216, 0.2)';
-      ctx.fillRect(startX + i * (segW + segGap), 570, segW, 74);
+      if (i < filled) {
+        setGlow('rgba(220, 88, 56, 0.8)', 18);
+        ctx.fillStyle = '#ff6b45';
+      } else {
+        clearGlow();
+        ctx.fillStyle = 'rgba(250, 237, 216, 0.2)';
+      }
+      ctx.fillRect(startX + i * (segW + segGap), 570, segW, 78);
     }
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.65)';
-    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('TURN DIAL TO ADJUST', w / 2, 735);
+    setGlow('rgba(250, 237, 216, 0.5)', 12);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.8)';
+    ctx.font = '400 30px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('TURN DIAL TO ADJUST', w / 2, 738);
+    clearGlow();
     ctx.restore();
     return;
   }
 
   if (state.screen === 'menu') {
     const n = OFFLOCK_MENUS.length;
-    const slideOffset = animState.menuSlideOffset; // smoothly animates toward 0
+    const slideOffset = animState.menuSlideOffset;
     const spacing = 365;
 
     ctx.save();
-    // Clip menu strip cleanly inside screen bounds
     ctx.beginPath();
-    ctx.rect(40, 150, w - 80, 640);
+    ctx.rect(40, 150, w - 80, 660);
     ctx.clip();
 
-    // Draw visible items (-2..+2 around current index)
     for (let rel = -2; rel <= 2; rel++) {
       const idx = (state.menuIndex + rel + n * 4) % n;
       const item = OFFLOCK_MENUS[idx];
       const cx = w / 2 + (rel + slideOffset) * spacing;
       const distNorm = Math.min(1, Math.abs(rel + slideOffset));
-      const iconScale = 1.68 - distNorm * 0.45;
+      const iconScale = 1.78 - distNorm * 0.45;
       const alpha = 1 - distNorm * 0.52;
 
       ctx.save();
-      ctx.globalAlpha = opacity * Math.max(0.25, alpha);
-      drawPixelIcon(ctx, item.id, cx, 420, iconScale, '#faedd8');
+      ctx.globalAlpha = opacity * Math.max(0.28, alpha);
+      if (distNorm < 0.2) setGlow('rgba(250, 237, 216, 0.75)', 22);
+      else clearGlow();
+      drawPixelIcon(ctx, item.id, cx, 412, iconScale, '#faedd8');
       ctx.restore();
     }
 
-    // Center white pixel selection frame (matches OFFLOCK UI.png)
+    // Center glowing pixel selection frame
+    setGlow('rgba(250, 237, 216, 0.75)', 20);
     ctx.strokeStyle = '#faedd8';
     ctx.lineWidth = 8;
-    ctx.strokeRect(w / 2 - 175, 250, 350, 340);
+    ctx.strokeRect(w / 2 - 180, 240, 360, 344);
 
-    // Selected feature name in uppercase below center frame
+    // Selected feature name in bold uppercase with glow
     const active = OFFLOCK_MENUS[state.menuIndex];
+    setGlow('rgba(250, 237, 216, 0.85)', 24);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '46px "Better VCR", "Silkscreen", monospace';
+    ctx.font = '700 62px "Mona", "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(active.label, w / 2, 682);
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.6)';
-    ctx.font = '22px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('< > MOVE   ● SELECT', w / 2, 765);
+    setGlow('rgba(250, 237, 216, 0.45)', 10);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
+    ctx.font = '400 28px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('◀ ▶ MOVE   ● SELECT', w / 2, 768);
     ctx.restore();
   } else if (state.screen === 'temp') {
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#dc5838';
-    ctx.font = '38px "Better VCR", "Silkscreen", monospace';
+    setGlow('rgba(220, 88, 56, 0.85)', 22);
+    ctx.fillStyle = '#ff7b57';
+    ctx.font = '700 50px "Mona", "Better VCR", "Silkscreen", monospace';
     ctx.fillText('TEMPERATURE', w / 2, 200);
 
+    setGlow('rgba(250, 237, 216, 0.9)', 28);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '122px "Better VCR", "Silkscreen", monospace';
+    ctx.font = '700 148px "Mona", "Better VCR", "Silkscreen", monospace';
     ctx.fillText(`${state.targetTemp}°C`, w / 2, 395);
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
-    ctx.font = '28px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('CURRENT  35.5°C', w / 2, 525);
+    setGlow('rgba(250, 237, 216, 0.55)', 14);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.85)';
+    ctx.font = '400 36px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('CURRENT  35.5°C', w / 2, 528);
 
     const ratio = (state.targetTemp - 34) / 8;
     ctx.strokeStyle = '#faedd8';
-    ctx.lineWidth = 5;
-    ctx.strokeRect(180, 600, w - 360, 44);
-    ctx.fillStyle = '#dc5838';
-    ctx.fillRect(188, 608, (w - 376) * ratio, 28);
+    ctx.lineWidth = 6;
+    ctx.strokeRect(170, 598, w - 340, 48);
+    setGlow('rgba(220, 88, 56, 0.8)', 18);
+    ctx.fillStyle = '#ff6b45';
+    ctx.fillRect(178, 606, (w - 356) * ratio, 32);
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.6)';
-    ctx.font = '22px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('UP/DN ADJUST  ·  HOLD ● HOME', w / 2, 745);
+    setGlow('rgba(250, 237, 216, 0.45)', 10);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
+    ctx.font = '400 28px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('▲ ▼ ADJUST  ·  HOLD ● HOME', w / 2, 748);
   } else if (state.screen === 'massage') {
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#dc5838';
-    ctx.font = '38px "Better VCR", "Silkscreen", monospace';
+    setGlow('rgba(220, 88, 56, 0.85)', 22);
+    ctx.fillStyle = '#ff7b57';
+    ctx.font = '700 50px "Mona", "Better VCR", "Silkscreen", monospace';
     ctx.fillText('MASSAGE', w / 2, 195);
 
     MASSAGE_LEVELS_EN.forEach((lvl, idx) => {
       const y = 310 + idx * 96;
       const isSel = idx === state.massageIdx;
       if (isSel) {
+        setGlow('rgba(250, 237, 216, 0.8)', 22);
         ctx.fillStyle = '#faedd8';
-        ctx.fillRect(260, y - 38, w - 520, 72);
-        ctx.fillStyle = '#242321';
+        ctx.fillRect(240, y - 40, w - 480, 78);
+        clearGlow();
+        ctx.fillStyle = '#1b1a18';
       } else {
-        ctx.fillStyle = 'rgba(250, 237, 216, 0.65)';
+        setGlow('rgba(250, 237, 216, 0.35)', 10);
+        ctx.fillStyle = 'rgba(250, 237, 216, 0.7)';
       }
       ctx.font = isSel
-        ? '42px "Better VCR", "Silkscreen", monospace'
-        : '34px "Better VCR", "Silkscreen", monospace';
+        ? '700 52px "Mona", "Better VCR", "Silkscreen", monospace'
+        : '400 42px "Mona", "Better VCR", "Silkscreen", monospace';
       ctx.fillText(lvl, w / 2, y);
     });
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.6)';
-    ctx.font = '22px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('UP/DN LEVEL  ·  HOLD ● HOME', w / 2, 755);
+    setGlow('rgba(250, 237, 216, 0.45)', 10);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
+    ctx.font = '400 28px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('▲ ▼ LEVEL  ·  HOLD ● HOME', w / 2, 755);
   } else if (state.screen === 'detox') {
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#dc5838';
-    ctx.font = '38px "Better VCR", "Silkscreen", monospace';
+    setGlow('rgba(220, 88, 56, 0.85)', 22);
+    ctx.fillStyle = '#ff7b57';
+    ctx.font = '700 50px "Mona", "Better VCR", "Silkscreen", monospace';
     ctx.fillText('DETOX MODE', w / 2, 200);
 
+    setGlow(state.detoxOn ? 'rgba(184, 230, 196, 0.7)' : 'rgba(250, 237, 216, 0.4)', 24);
     ctx.fillStyle = state.detoxOn ? '#216a50' : 'rgba(250, 237, 216, 0.12)';
-    ctx.fillRect(240, 320, w - 480, 165);
+    ctx.fillRect(230, 315, w - 460, 175);
     ctx.strokeStyle = '#faedd8';
     ctx.lineWidth = 6;
-    ctx.strokeRect(240, 320, w - 480, 165);
+    ctx.strokeRect(230, 315, w - 460, 175);
 
+    setGlow('rgba(250, 237, 216, 0.9)', 24);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '64px "Better VCR", "Silkscreen", monospace';
+    ctx.font = '700 84px "Mona", "Better VCR", "Silkscreen", monospace';
     ctx.fillText(state.detoxOn ? 'ON' : 'OFF', w / 2, 405);
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
-    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText(state.detoxOn ? 'SLEEP FOCUS ACTIVE' : 'STANDBY MODE', w / 2, 575);
+    setGlow('rgba(250, 237, 216, 0.55)', 14);
+    ctx.fillStyle = '#faedd8';
+    ctx.font = '400 32px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText(state.detoxOn ? '☾ SLEEP FOCUS ACTIVE' : 'STANDBY MODE', w / 2, 578);
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.58)';
-    ctx.font = '22px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('● TOGGLE  ·  HOLD ● HOME', w / 2, 745);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
+    ctx.font = '400 28px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('● TOGGLE  ·  HOLD ● HOME', w / 2, 748);
   } else if (state.screen === 'challenge') {
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#dc5838';
-    ctx.font = '44px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('RANKING', w / 2, 185);
+    setGlow('rgba(220, 88, 56, 0.85)', 22);
+    ctx.fillStyle = '#ff7b57';
+    ctx.font = '700 54px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('★ RANKING', w / 2, 185);
 
     // DEMO badge
-    ctx.strokeStyle = 'rgba(250, 237, 216, 0.7)';
+    setGlow('rgba(250, 237, 216, 0.55)', 12);
+    ctx.strokeStyle = 'rgba(250, 237, 216, 0.8)';
     ctx.lineWidth = 4;
-    ctx.strokeRect(w - 220, 156, 136, 52);
+    ctx.strokeRect(w - 224, 156, 142, 54);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('DEMO', w - 152, 184);
+    ctx.font = '700 28px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('DEMO', w - 153, 184);
 
     const rows = [
       ['1', 'MINA', '21D'],
@@ -335,64 +378,74 @@ function drawDisplay(canvas, state, animState) {
     ];
     rows.forEach(([rank, name, days], i) => {
       const y = 300 + i * 84;
-      ctx.fillStyle = i === 0 ? '#dc5838' : '#faedd8';
-      ctx.font = '40px "Better VCR", "Silkscreen", monospace';
+      setGlow(i === 0 ? 'rgba(220, 88, 56, 0.8)' : 'rgba(250, 237, 216, 0.6)', 16);
+      ctx.fillStyle = i === 0 ? '#ff7b57' : '#faedd8';
+      ctx.font = '700 48px "Mona", "Better VCR", "Silkscreen", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(rank, 175, y);
-      ctx.fillText(name, 280, y);
+      ctx.fillText(rank, 165, y);
+      ctx.fillText(name, 275, y);
       ctx.textAlign = 'right';
-      ctx.fillText(days, w - 175, y);
+      ctx.fillText(days, w - 165, y);
     });
 
+    clearGlow();
     ctx.strokeStyle = 'rgba(250, 237, 216, 0.45)';
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(150, 530);
-    ctx.lineTo(w - 150, 530);
+    ctx.moveTo(145, 530);
+    ctx.lineTo(w - 145, 530);
     ctx.stroke();
 
     // User's rank
+    setGlow('rgba(250, 237, 216, 0.75)', 20);
     ctx.strokeStyle = '#faedd8';
-    ctx.lineWidth = 5;
-    ctx.strokeRect(150, 565, w - 300, 88);
+    ctx.lineWidth = 6;
+    ctx.strokeRect(145, 562, w - 290, 92);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '40px "Better VCR", "Silkscreen", monospace';
+    ctx.font = '700 48px "Mona", "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('YOU #7', 190, 610);
+    ctx.fillText('YOU #7', 185, 610);
     ctx.textAlign = 'right';
-    ctx.fillText(`${state.challengeDays}D`, w - 190, 610);
+    ctx.fillText(`${state.challengeDays}D`, w - 185, 610);
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.75)';
-    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText(`${state.challengeDays} / 30 DAYS · STREAK 5D`, w / 2, 725);
+    setGlow('rgba(250, 237, 216, 0.5)', 12);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.85)';
+    ctx.font = '400 30px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText(`${state.challengeDays} / 30 DAYS · STREAK 5D`, w / 2, 728);
   } else if (state.screen === 'sound') {
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#dc5838';
-    ctx.font = '38px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('WHITE NOISE', w / 2, 190);
+    setGlow('rgba(220, 88, 56, 0.85)', 22);
+    ctx.fillStyle = '#ff7b57';
+    ctx.font = '700 50px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('♪ WHITE NOISE', w / 2, 190);
 
     NOISE_ITEMS.forEach((tr, idx) => {
       const y = 300 + idx * 92;
       const isSel = idx === state.soundIdx;
       if (isSel) {
+        setGlow('rgba(250, 237, 216, 0.8)', 20);
         ctx.strokeStyle = '#faedd8';
         ctx.lineWidth = 6;
-        ctx.strokeRect(160, y - 38, w - 320, 72);
+        ctx.strokeRect(145, y - 40, w - 290, 76);
+      } else {
+        setGlow('rgba(250, 237, 216, 0.3)', 10);
       }
-      ctx.fillStyle = isSel ? '#faedd8' : 'rgba(250, 237, 216, 0.55)';
+      ctx.fillStyle = isSel ? '#faedd8' : 'rgba(250, 237, 216, 0.62)';
       ctx.font = isSel
-        ? '38px "Better VCR", "Silkscreen", monospace'
-        : '32px "Better VCR", "Silkscreen", monospace';
+        ? '700 48px "Mona", "Better VCR", "Silkscreen", monospace'
+        : '400 38px "Mona", "Better VCR", "Silkscreen", monospace';
       const prefix = isSel ? (state.soundPlaying ? '▶ ' : '❚❚ ') : '';
       ctx.fillText(`${prefix}${tr.label}`, w / 2, y);
     });
 
-    ctx.fillStyle = 'rgba(250, 237, 216, 0.65)';
-    ctx.font = '22px "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('UP/DN TRACK · ● PLAY/STOP', w / 2, 750);
+    setGlow('rgba(250, 237, 216, 0.45)', 10);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
+    ctx.font = '400 28px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('▲ ▼ TRACK · ● PLAY/STOP', w / 2, 752);
   }
 
+  clearGlow();
   ctx.restore();
 }
 
@@ -491,6 +544,8 @@ export default function OfflockCanvas({
   useEffect(() => {
     let alive = true;
     Promise.all([
+      document.fonts.load('700 48px "Mona"'),
+      document.fonts.load('400 40px "Mona"'),
       document.fonts.load('40px "Better VCR"'),
       document.fonts.load('40px "Silkscreen"'),
     ])
@@ -575,6 +630,9 @@ export default function OfflockCanvas({
     let volumeDialObj = null;
     const directPickObjects = [];
     const helperPickObjects = [];
+    const buttonObjects = {};
+    const buttonBaseZ = {};
+    const buttonPressState = {};
     const modelSize = new THREE.Vector3(0.076, 0.116, 0.028);
 
     const playButtonClip = (ctrl) => {
@@ -586,6 +644,10 @@ export default function OfflockCanvas({
         action.setLoop(THREE.LoopOnce, 1);
         action.clampWhenFinished = false;
         action.play();
+      }
+      // Extra tactile press travel (-2.4mm) so button depression is unmistakably visible
+      if (buttonObjects[ctrl]) {
+        buttonPressState[ctrl] = { depth: 0.0024, hold: 0.08 };
       }
     };
 
@@ -623,6 +685,10 @@ export default function OfflockCanvas({
         });
 
         if (ctrl === 'dial') volumeDialObj = obj;
+        if (BUTTON_ANIM_MAP[ctrl]) {
+          buttonObjects[ctrl] = obj;
+          buttonBaseZ[ctrl] = obj.position.z;
+        }
         if (ctrl === 'power') {
           powerButtonRef.current = obj;
           // Ensure initial OFF position from userData if present
@@ -877,6 +943,24 @@ export default function OfflockCanvas({
       const elapsed = clock.elapsedTime;
       if (mixer) mixer.update(dt);
 
+      // Apply enhanced tactile press depth on top of button rest position
+      Object.keys(buttonPressState).forEach((ctrl) => {
+        const st = buttonPressState[ctrl];
+        const obj = buttonObjects[ctrl];
+        if (!st || !obj) return;
+        if (st.hold > 0) {
+          st.hold -= dt;
+        } else {
+          st.depth *= Math.exp(-16 * dt);
+        }
+        if (st.depth < 0.00005 && st.hold <= 0) {
+          obj.position.z = buttonBaseZ[ctrl];
+          delete buttonPressState[ctrl];
+        } else {
+          obj.position.z = buttonBaseZ[ctrl] - st.depth;
+        }
+      });
+
       const phase = powerPhaseRef.current;
       const vm = viewModeRef.current;
       const anim = animStateRef.current;
@@ -906,11 +990,11 @@ export default function OfflockCanvas({
         fillRatio = 0.78;
       }
 
-      // Mouse tracking only when ON, front view, and not actively pressing/dragging
+      // Enhanced responsive hover tracking (sadok.mx feel) when ON & front view
       const allowTrack =
         phase === 'on' && vm === 'front' && !draggingDial && !activeButtonDown && mouseTrack.inside;
-      const trackY = allowTrack ? THREE.MathUtils.clamp(mouseTrack.x, -1, 1) * 0.072 : 0; // ~4.1 deg
-      const trackX = allowTrack ? THREE.MathUtils.clamp(-mouseTrack.y, -1, 1) * 0.06 : 0; // ~3.4 deg
+      const trackY = allowTrack ? THREE.MathUtils.clamp(mouseTrack.x, -1, 1) * 0.175 : 0; // ~10 deg
+      const trackX = allowTrack ? THREE.MathUtils.clamp(-mouseTrack.y, -1, 1) * 0.135 : 0; // ~7.7 deg
 
       // Very gentle idle float when OFF (and ultra subtle when ON)
       const floatAmp = phase === 'off' ? 0.0014 : 0.0004;

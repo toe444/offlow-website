@@ -1,4 +1,28 @@
 @font-face {
+  font-family: 'Paperlogy';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mona';
+  src: url('https://cdn.jsdelivr.net/gh/MonadABXY/mona-font/web/Mona10.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mona';
+  src: url('https://cdn.jsdelivr.net/gh/MonadABXY/mona-font/web/Mona10-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Better VCR';
   src: url('/fonts/BetterVCR.woff') format('woff');
   font-weight: 400;
@@ -17,9 +41,10 @@
   --color-ivory-muted: rgba(250, 237, 216, 0.82);
   --color-ivory-soft: rgba(250, 237, 216, 0.22);
 
-  --font-sans: 'Pretendard Variable', Pretendard, 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-display: 'DM Sans', 'Pretendard Variable', Pretendard, sans-serif;
-  --font-pixel: 'Better VCR', 'Silkscreen', 'Courier New', monospace;
+  --font-sans: 'Inter', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-title-ko: 'Paperlogy', 'Pretendard Variable', Pretendard, sans-serif;
+  --font-display: 'Montserrat', 'Paperlogy', 'Pretendard Variable', sans-serif;
+  --font-pixel: 'Mona', 'Better VCR', 'Silkscreen', 'Courier New', monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -60,7 +85,7 @@ html {
 body {
   font-family: var(--font-sans);
   font-size: var(--fs-body);
-  font-weight: 400;
+  font-weight: 500;
   background-color: var(--color-ivory);
   color: var(--color-brown);
   line-height: 1.65;

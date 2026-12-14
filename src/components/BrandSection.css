@@ -32,8 +32,8 @@
 .brand-display {
   font-family: var(--font-display);
   font-size: var(--fs-display);
-  font-weight: 500;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   line-height: 1;
   margin-bottom: clamp(16px, 2vw, 32px);
 }
@@ -43,19 +43,21 @@
 }
 
 .brand-title {
+  font-family: var(--font-title-ko);
   font-size: var(--fs-h2);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
   margin-bottom: clamp(14px, 1.6vw, 28px);
 }
 
 .brand-statement {
+  font-family: var(--font-title-ko);
   font-size: var(--fs-statement);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  max-width: 22ch;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  max-width: 24ch;
   margin-bottom: clamp(16px, 2vw, 32px);
 }
 
@@ -87,10 +89,11 @@
 }
 
 .brand-story__title {
+  font-family: var(--font-title-ko);
   font-size: var(--fs-display);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   margin-bottom: clamp(24px, 3vw, 48px);
 }
 
@@ -126,9 +129,16 @@
 }
 
 .brand-story__frame {
-  padding: clamp(24px, 3vw, 48px) clamp(20px, 2.4vw, 40px) 20px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 3vw, 48px);
   background-color: #f3e3c9;
   border: 1px solid rgba(68, 40, 31, 0.1);
+  overflow: hidden;
+  will-change: border-radius;
 }
 
 .brand-story__img {

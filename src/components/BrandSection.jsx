@@ -4,17 +4,15 @@ import Logo from './Logo';
 import './BrandSection.css';
 
 const STORY_LINES = [
-  '쉬어야 할 순간에도 우리는 화면 속 세상과 계속 연결되어 있습니다.',
-  '끝없이 이어지는 영상과 메시지, 잠들기 직전까지 놓지 못하는 스마트폰.',
-  '하루의 끝은 휴식이 아닌 또 다른 자극으로 채워집니다.',
-  'OFFLOW는 이러한 밤의 습관에서 시작되었습니다.',
-  '디지털 자극에서 잠시 벗어나고, 하루 동안 쌓인 몸의 긴장을 내려놓으며, 온전히 나에게 집중하는 시간.',
-  '우리는 기술과 감각적인 디자인을 통해 하루의 끝을 자연스러운 휴식으로 전환합니다.',
+  'OFFLOW는 현대인의 디지털 사용 습관과 수면 환경에 대한 관심에서 시작된 브랜드입니다.',
+  '기술적인 기능을 갖추면서도 일상에 자연스럽게 어우러지는 제품을 만들기 위해 형태와 색상, 소재, 사용 방식까지 함께 고민합니다.',
+  '디지털 사용 제한과 수면 환경 조절을 하나의 경험으로 연결하며 기술이 일상 속 휴식에 자연스럽게 스며드는 방식을 제안합니다.',
 ];
 
 export default function BrandSection() {
   const storyRef = useRef(null);
   const visualRef = useRef(null);
+  const storyFrameRef = useRef(null);
   const stripRef = useRef(null);
   const [storyVisible, setStoryVisible] = useState(false);
   const [stripInView, setStripInView] = useState(false);
@@ -55,25 +53,38 @@ export default function BrandSection() {
     return () => io.disconnect();
   }, []);
 
-  // Story image drifts slower than the text without triggering React re-renders
+  // Scroll-linked square frame radius morph: large top-rounded arch -> crisp 0px square at section center
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
-      if (!storyRef.current || !visualRef.current) return;
+      if (!storyRef.current) return;
       const rect = storyRef.current.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      if (rect.bottom < 0 || rect.top > vh) return;
-      const y = Math.max(-50, Math.min(50, rect.top * -0.07));
-      visualRef.current.style.transform = `translateY(${y}px)`;
+      if (rect.bottom < 0 || rect.top > vh * 1.2) return;
+
+      if (visualRef.current) {
+        const y = Math.max(-40, Math.min(40, rect.top * -0.05));
+        visualRef.current.style.transform = `translateY(${y}px)`;
+      }
+      if (storyFrameRef.current) {
+        // 0 when entering from bottom, 1 when section reaches top/center of viewport
+        const progress = Math.max(0, Math.min(1, (vh * 0.85 - rect.top) / (vh * 0.85)));
+        const maxRadius = Math.min(220, storyFrameRef.current.clientWidth * 0.45);
+        const r = Math.round(maxRadius * (1 - progress));
+        storyFrameRef.current.style.borderRadius = `${r}px ${r}px 0px 0px`;
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
 
@@ -161,11 +172,7 @@ export default function BrandSection() {
         <div className="brand-grid">
           <div className="brand-story__copy">
             <p className="eyebrow brand-eyebrow">BRAND STORY</p>
-            <h2 className="brand-story__title">
-              더 많은 연결보다,
-              <br />
-              더 깊은 휴식.
-            </h2>
+            <h2 className="brand-story__title">디지털 시대의 아날로그 휴식</h2>
 
             <div className="brand-story__lines">
               {STORY_LINES.map((line, i) => (
@@ -177,17 +184,11 @@ export default function BrandSection() {
                   {line}
                 </p>
               ))}
-              <p
-                className={`brand-story__closing ${storyVisible ? 'is-visible' : ''}`}
-                style={{ transitionDelay: `${STORY_LINES.length * 110}ms` }}
-              >
-                내일을 위해 오늘 밤을 가볍게.
-              </p>
             </div>
           </div>
 
           <div ref={visualRef} className="brand-story__visual">
-            <div className="brand-story__frame">
+            <div ref={storyFrameRef} className="brand-story__frame">
               <img src="/FLOWROLL.png" alt="따뜻한 분위기의 FLOWROLL" className="brand-story__img" />
               <span className="brand-story__caption">
                 Warm bedroom mood · 추후 라이프스타일 사진 교체 가능 영역
@@ -201,19 +202,15 @@ export default function BrandSection() {
       <div className="brand-block brand-lifestyle">
         <div className="brand-lifestyle__head">
           <p className="eyebrow brand-eyebrow">BRAND LIFESTYLE</p>
-          <h2 className="brand-title">디지털 웰니스, 나에게 돌아오는 시간.</h2>
+          <h2 className="brand-title">디지털 웰니스, 일상 속 건강한 균형</h2>
           <p className="brand-lead">
-            OFFLOW가 제안하는 디지털 웰니스는 기술을 완전히 멀리하는 것이 아닙니다.
+            OFFLOW는 기술을 멀리하기보다 건강하게 사용하는 방식에 주목합니다.
             <br />
-            필요한 순간에는 연결되고, 쉬어야 할 순간에는 자연스럽게 연결을 내려놓는 균형 있는 라이프스타일입니다.
+            스마트폰 사용을 자연스럽게 줄이고 충분한 휴식을 취할 수 있도록, 기술과 디자인을 통해 균형 잡힌 일상을 제안합니다.
           </p>
         </div>
 
         <div className="lifestyle-stage">
-          <div className="lifestyle-bg-product" aria-hidden="true">
-            <img src="/FLOWROLL.png" alt="" />
-          </div>
-
           <div
             ref={stripRef}
             className={`lifestyle-strip ${isDragging ? 'is-dragging' : ''}`}
@@ -245,11 +242,11 @@ export default function BrandSection() {
       <div className="brand-block brand-identity">
         <div className="brand-wide">
           <p className="eyebrow brand-eyebrow">DESIGN IDENTITY</p>
-          <h2 className="brand-statement">기능이 형태를 만들고, 형태가 편안함을 전달합니다.</h2>
+          <h2 className="brand-statement">익숙한 감각으로 만나는 새로운 기술</h2>
           <p className="brand-lead">
-            OFFLOW는 기술적인 기능을 일상 속에 자연스럽게 녹여냅니다.
+            OFFLOW는 스마트 제품에서도 따뜻하고 친숙한 감각을 느낄 수 있도록 디자인합니다.
             <br />
-            부드러운 곡선과 촉각적인 소재, 따뜻한 레트로 컬러를 통해 스마트 제품에서도 아날로그적인 편안함을 느낄 수 있도록 디자인합니다.
+            몸에 닿는 부드러운 곡선과 포근한 소재, 손끝으로 느껴지는 버튼과 다이얼의 조작감, 익숙한 레트로 색상을 통해 기술과 아날로그 감성이 자연스럽게 어우러지는 디자인을 추구합니다.
           </p>
 
           <div className="identity-grid">
