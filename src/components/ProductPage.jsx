@@ -216,6 +216,13 @@ function OfflockOrbitViewer() {
   return <div ref={mountRef} className="product-orbit-canvas" />;
 }
 
+const FLOWROLL_DETAIL_IMAGES = [
+  { src: '/detail/flowroll-detail-01.webp', alt: 'Rest Begins With FLOWROLL' },
+  { src: '/detail/flowroll-detail-02.jpg', alt: 'OFFLOW FLOWROLL 추천 대상 및 취침 습관' },
+  { src: '/detail/flowroll-detail-03.webp', alt: '01. 누워 있는 것만으로 Digital detox' },
+  { src: '/detail/flowroll-detail-04.png', alt: 'FLOWROLL 기능 및 구성 안내' },
+];
+
 const FLOWROLL_QNA = [
   {
     q: '태그리스 취침 모드는 별도의 NFC 태그 접촉이 필요한가요?',
@@ -369,6 +376,23 @@ export default function ProductPage({
                   ※ 본 구매 및 장바구니 기능은 디자인 프로젝트 시연용이며 실제 결제가 발생하지 않습니다.
                   <br />※ 실제 앱 차단 기능은 모바일 운영체제의 지원 범위와 권한에 따라 달라질 수 있습니다.
                 </p>
+              </div>
+            </section>
+
+            {/* Product Detail Images (above specifications) */}
+            <section className="product-detail-images">
+              <h2 className="product-section-title">제품 상세 설명</h2>
+              <div className="product-detail-images__stack">
+                {FLOWROLL_DETAIL_IMAGES.map((img) => (
+                  <img
+                    key={img.src}
+                    src={img.src}
+                    alt={img.alt}
+                    className="product-detail-images__img"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ))}
               </div>
             </section>
 
