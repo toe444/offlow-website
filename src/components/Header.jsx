@@ -143,9 +143,11 @@ export default function Header({
       ) : (
         <button
           type="button"
-          className="site-header__logo"
+          className={`site-header__logo ${scrolled ? 'is-hidden' : ''}`}
           onClick={() => onNavigateSection('hero')}
           aria-label="OFFLOW 메인 화면으로 이동"
+          aria-hidden={scrolled}
+          tabIndex={scrolled ? -1 : 0}
         >
           <Logo alt="OFFLOW" />
         </button>

@@ -44,7 +44,7 @@
   --font-sans: 'Inter', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-title-ko: 'Paperlogy', 'Pretendard Variable', Pretendard, sans-serif;
   --font-display: 'Montserrat', 'Paperlogy', 'Pretendard Variable', sans-serif;
-  --font-pixel: 'Mona', 'Better VCR', 'Silkscreen', 'Courier New', monospace;
+  --font-pixel: 'Better VCR', 'Silkscreen', 'Courier New', monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);

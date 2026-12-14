@@ -32,7 +32,13 @@
   background: none;
   border: none;
   box-shadow: none;
-  transition: opacity 0.3s ease, transform 0.5s var(--ease-soft);
+  transition: opacity 0.4s var(--ease-soft), transform 0.5s var(--ease-soft);
+}
+
+.site-header__logo.is-hidden {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
 }
 
 .site-header__logo:hover {

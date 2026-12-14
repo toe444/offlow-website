@@ -133,15 +133,15 @@ function drawDisplay(canvas, state, animState) {
 
     setGlow('rgba(250, 237, 216, 0.85)', 24);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '700 84px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '76px "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('OFFLOW', w / 2, h / 2 - 38);
 
     setGlow('rgba(250, 237, 216, 0.5)', 14);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '400 32px "Mona", "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('☾ LESS SCREEN, MORE DREAM ★', w / 2, h / 2 + 122);
+    ctx.font = '28px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('LESS SCREEN, MORE DREAM', w / 2, h / 2 + 122);
     clearGlow();
     ctx.restore();
     return;
@@ -150,13 +150,13 @@ function drawDisplay(canvas, state, animState) {
   // Top Status Bar (speaker status + D-day)
   setGlow('rgba(250, 237, 216, 0.6)', 16);
   ctx.fillStyle = '#faedd8';
-  ctx.font = '700 40px "Mona", "Better VCR", "Silkscreen", monospace';
+  ctx.font = '34px "Better VCR", "Silkscreen", monospace';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillText(state.soundPlaying ? '♪ ON' : '♪ OFF', 52, 74);
+  ctx.fillText(state.soundPlaying ? 'SND ON' : 'SND OFF', 52, 74);
 
   ctx.textAlign = 'right';
-  ctx.fillText(`☾ D-${Math.max(0, 30 - state.challengeDays)}`, w - 52, 74);
+  ctx.fillText(`D-${Math.max(0, 30 - state.challengeDays)}`, w - 52, 74);
 
   // Bottom Status Bar (horizontal rule + current auto date + battery icon)
   ctx.strokeStyle = 'rgba(250, 237, 216, 0.85)';
@@ -167,7 +167,7 @@ function drawDisplay(canvas, state, animState) {
   ctx.stroke();
 
   ctx.fillStyle = '#faedd8';
-  ctx.font = '700 42px "Mona", "Better VCR", "Silkscreen", monospace';
+  ctx.font = '36px "Better VCR", "Silkscreen", monospace';
   ctx.textAlign = 'left';
   ctx.fillText(getCurrentDateString(), 52, h - 74);
 
@@ -188,12 +188,12 @@ function drawDisplay(canvas, state, animState) {
     ctx.textAlign = 'center';
     setGlow('rgba(220, 88, 56, 0.85)', 24);
     ctx.fillStyle = '#ff7b57';
-    ctx.font = '700 56px "Mona", "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('♪ VOLUME', w / 2, 245);
+    ctx.font = '50px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('VOLUME', w / 2, 245);
 
     setGlow('rgba(250, 237, 216, 0.9)', 28);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '700 132px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '118px "Better VCR", "Silkscreen", monospace';
     ctx.fillText(`${state.volume}%`, w / 2, 430);
 
     // 10-segment pixel volume bar
@@ -217,7 +217,7 @@ function drawDisplay(canvas, state, animState) {
 
     setGlow('rgba(250, 237, 216, 0.5)', 12);
     ctx.fillStyle = 'rgba(250, 237, 216, 0.8)';
-    ctx.font = '400 30px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '26px "Better VCR", "Silkscreen", monospace';
     ctx.fillText('TURN DIAL TO ADJUST', w / 2, 738);
     clearGlow();
     ctx.restore();
@@ -233,6 +233,11 @@ function drawDisplay(canvas, state, animState) {
     ctx.beginPath();
     ctx.rect(40, 150, w - 80, 660);
     ctx.clip();
+
+    // Center glowing solid white surface (replaces outline box)
+    setGlow('rgba(250, 237, 216, 0.45)', 26);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.2)';
+    ctx.fillRect(w / 2 - 180, 240, 360, 344);
 
     for (let rel = -2; rel <= 2; rel++) {
       const idx = (state.menuIndex + rel + n * 4) % n;
@@ -250,40 +255,34 @@ function drawDisplay(canvas, state, animState) {
       ctx.restore();
     }
 
-    // Center glowing pixel selection frame
-    setGlow('rgba(250, 237, 216, 0.75)', 20);
-    ctx.strokeStyle = '#faedd8';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(w / 2 - 180, 240, 360, 344);
-
-    // Selected feature name in bold uppercase with glow
+    // Selected feature name in uppercase with glow
     const active = OFFLOCK_MENUS[state.menuIndex];
     setGlow('rgba(250, 237, 216, 0.85)', 24);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '700 62px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '56px "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(active.label, w / 2, 682);
 
     setGlow('rgba(250, 237, 216, 0.45)', 10);
     ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
-    ctx.font = '400 28px "Mona", "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('◀ ▶ MOVE   ● SELECT', w / 2, 768);
+    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('< > MOVE   SELECT', w / 2, 768);
     ctx.restore();
   } else if (state.screen === 'temp') {
     ctx.textAlign = 'center';
     setGlow('rgba(220, 88, 56, 0.85)', 22);
     ctx.fillStyle = '#ff7b57';
-    ctx.font = '700 50px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '44px "Better VCR", "Silkscreen", monospace';
     ctx.fillText('TEMPERATURE', w / 2, 200);
 
     setGlow('rgba(250, 237, 216, 0.9)', 28);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '700 148px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '132px "Better VCR", "Silkscreen", monospace';
     ctx.fillText(`${state.targetTemp}°C`, w / 2, 395);
 
     setGlow('rgba(250, 237, 216, 0.55)', 14);
     ctx.fillStyle = 'rgba(250, 237, 216, 0.85)';
-    ctx.font = '400 36px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '32px "Better VCR", "Silkscreen", monospace';
     ctx.fillText('CURRENT  35.5°C', w / 2, 528);
 
     const ratio = (state.targetTemp - 34) / 8;
@@ -296,20 +295,20 @@ function drawDisplay(canvas, state, animState) {
 
     setGlow('rgba(250, 237, 216, 0.45)', 10);
     ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
-    ctx.font = '400 28px "Mona", "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('▲ ▼ ADJUST  ·  HOLD ● HOME', w / 2, 748);
+    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('UP/DN ADJUST  ·  HOLD HOME', w / 2, 748);
   } else if (state.screen === 'massage') {
     ctx.textAlign = 'center';
     setGlow('rgba(220, 88, 56, 0.85)', 22);
     ctx.fillStyle = '#ff7b57';
-    ctx.font = '700 50px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '44px "Better VCR", "Silkscreen", monospace';
     ctx.fillText('MASSAGE', w / 2, 195);
 
     MASSAGE_LEVELS_EN.forEach((lvl, idx) => {
       const y = 310 + idx * 96;
       const isSel = idx === state.massageIdx;
       if (isSel) {
-        setGlow('rgba(250, 237, 216, 0.8)', 22);
+        setGlow('rgba(250, 237, 216, 0.85)', 24);
         ctx.fillStyle = '#faedd8';
         ctx.fillRect(240, y - 40, w - 480, 78);
         clearGlow();
@@ -319,56 +318,52 @@ function drawDisplay(canvas, state, animState) {
         ctx.fillStyle = 'rgba(250, 237, 216, 0.7)';
       }
       ctx.font = isSel
-        ? '700 52px "Mona", "Better VCR", "Silkscreen", monospace'
-        : '400 42px "Mona", "Better VCR", "Silkscreen", monospace';
+        ? '46px "Better VCR", "Silkscreen", monospace'
+        : '36px "Better VCR", "Silkscreen", monospace';
       ctx.fillText(lvl, w / 2, y);
     });
 
     setGlow('rgba(250, 237, 216, 0.45)', 10);
     ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
-    ctx.font = '400 28px "Mona", "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('▲ ▼ LEVEL  ·  HOLD ● HOME', w / 2, 755);
+    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('UP/DN LEVEL  ·  HOLD HOME', w / 2, 755);
   } else if (state.screen === 'detox') {
     ctx.textAlign = 'center';
     setGlow('rgba(220, 88, 56, 0.85)', 22);
     ctx.fillStyle = '#ff7b57';
-    ctx.font = '700 50px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '44px "Better VCR", "Silkscreen", monospace';
     ctx.fillText('DETOX MODE', w / 2, 200);
 
     setGlow(state.detoxOn ? 'rgba(184, 230, 196, 0.7)' : 'rgba(250, 237, 216, 0.4)', 24);
-    ctx.fillStyle = state.detoxOn ? '#216a50' : 'rgba(250, 237, 216, 0.12)';
+    ctx.fillStyle = state.detoxOn ? '#216a50' : 'rgba(250, 237, 216, 0.14)';
     ctx.fillRect(230, 315, w - 460, 175);
-    ctx.strokeStyle = '#faedd8';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(230, 315, w - 460, 175);
 
     setGlow('rgba(250, 237, 216, 0.9)', 24);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '700 84px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '74px "Better VCR", "Silkscreen", monospace';
     ctx.fillText(state.detoxOn ? 'ON' : 'OFF', w / 2, 405);
 
     setGlow('rgba(250, 237, 216, 0.55)', 14);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '400 32px "Mona", "Better VCR", "Silkscreen", monospace';
-    ctx.fillText(state.detoxOn ? '☾ SLEEP FOCUS ACTIVE' : 'STANDBY MODE', w / 2, 578);
+    ctx.font = '28px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText(state.detoxOn ? 'SLEEP FOCUS ACTIVE' : 'STANDBY MODE', w / 2, 578);
 
     ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
-    ctx.font = '400 28px "Mona", "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('● TOGGLE  ·  HOLD ● HOME', w / 2, 748);
+    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('TOGGLE  ·  HOLD HOME', w / 2, 748);
   } else if (state.screen === 'challenge') {
     ctx.textAlign = 'center';
     setGlow('rgba(220, 88, 56, 0.85)', 22);
     ctx.fillStyle = '#ff7b57';
-    ctx.font = '700 54px "Mona", "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('★ RANKING', w / 2, 185);
+    ctx.font = '48px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('RANKING', w / 2, 185);
 
     // DEMO badge
-    setGlow('rgba(250, 237, 216, 0.55)', 12);
-    ctx.strokeStyle = 'rgba(250, 237, 216, 0.8)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(w - 224, 156, 142, 54);
+    setGlow('rgba(250, 237, 216, 0.55)', 14);
+    ctx.fillStyle = 'rgba(250, 237, 216, 0.2)';
+    ctx.fillRect(w - 224, 156, 142, 54);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '700 28px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
     ctx.fillText('DEMO', w - 153, 184);
 
     const rows = [
@@ -380,7 +375,7 @@ function drawDisplay(canvas, state, animState) {
       const y = 300 + i * 84;
       setGlow(i === 0 ? 'rgba(220, 88, 56, 0.8)' : 'rgba(250, 237, 216, 0.6)', 16);
       ctx.fillStyle = i === 0 ? '#ff7b57' : '#faedd8';
-      ctx.font = '700 48px "Mona", "Better VCR", "Silkscreen", monospace';
+      ctx.font = '42px "Better VCR", "Silkscreen", monospace';
       ctx.textAlign = 'left';
       ctx.fillText(rank, 165, y);
       ctx.fillText(name, 275, y);
@@ -396,13 +391,13 @@ function drawDisplay(canvas, state, animState) {
     ctx.lineTo(w - 145, 530);
     ctx.stroke();
 
-    // User's rank
-    setGlow('rgba(250, 237, 216, 0.75)', 20);
-    ctx.strokeStyle = '#faedd8';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(145, 562, w - 290, 92);
+    // User's rank (solid glowing surface)
+    setGlow('rgba(250, 237, 216, 0.8)', 22);
     ctx.fillStyle = '#faedd8';
-    ctx.font = '700 48px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.fillRect(145, 562, w - 290, 92);
+    clearGlow();
+    ctx.fillStyle = '#1b1a18';
+    ctx.font = '42px "Better VCR", "Silkscreen", monospace';
     ctx.textAlign = 'left';
     ctx.fillText('YOU #7', 185, 610);
     ctx.textAlign = 'right';
@@ -411,38 +406,39 @@ function drawDisplay(canvas, state, animState) {
     ctx.textAlign = 'center';
     setGlow('rgba(250, 237, 216, 0.5)', 12);
     ctx.fillStyle = 'rgba(250, 237, 216, 0.85)';
-    ctx.font = '400 30px "Mona", "Better VCR", "Silkscreen", monospace';
+    ctx.font = '26px "Better VCR", "Silkscreen", monospace';
     ctx.fillText(`${state.challengeDays} / 30 DAYS · STREAK 5D`, w / 2, 728);
   } else if (state.screen === 'sound') {
     ctx.textAlign = 'center';
     setGlow('rgba(220, 88, 56, 0.85)', 22);
     ctx.fillStyle = '#ff7b57';
-    ctx.font = '700 50px "Mona", "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('♪ WHITE NOISE', w / 2, 190);
+    ctx.font = '44px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('WHITE NOISE', w / 2, 190);
 
     NOISE_ITEMS.forEach((tr, idx) => {
       const y = 300 + idx * 92;
       const isSel = idx === state.soundIdx;
       if (isSel) {
-        setGlow('rgba(250, 237, 216, 0.8)', 20);
-        ctx.strokeStyle = '#faedd8';
-        ctx.lineWidth = 6;
-        ctx.strokeRect(145, y - 40, w - 290, 76);
+        setGlow('rgba(250, 237, 216, 0.85)', 24);
+        ctx.fillStyle = '#faedd8';
+        ctx.fillRect(145, y - 40, w - 290, 76);
+        clearGlow();
+        ctx.fillStyle = '#1b1a18';
       } else {
         setGlow('rgba(250, 237, 216, 0.3)', 10);
+        ctx.fillStyle = 'rgba(250, 237, 216, 0.65)';
       }
-      ctx.fillStyle = isSel ? '#faedd8' : 'rgba(250, 237, 216, 0.62)';
       ctx.font = isSel
-        ? '700 48px "Mona", "Better VCR", "Silkscreen", monospace'
-        : '400 38px "Mona", "Better VCR", "Silkscreen", monospace';
-      const prefix = isSel ? (state.soundPlaying ? '▶ ' : '❚❚ ') : '';
+        ? '42px "Better VCR", "Silkscreen", monospace'
+        : '34px "Better VCR", "Silkscreen", monospace';
+      const prefix = isSel ? (state.soundPlaying ? '> ' : '|| ') : '';
       ctx.fillText(`${prefix}${tr.label}`, w / 2, y);
     });
 
     setGlow('rgba(250, 237, 216, 0.45)', 10);
     ctx.fillStyle = 'rgba(250, 237, 216, 0.78)';
-    ctx.font = '400 28px "Mona", "Better VCR", "Silkscreen", monospace';
-    ctx.fillText('▲ ▼ TRACK · ● PLAY/STOP', w / 2, 752);
+    ctx.font = '24px "Better VCR", "Silkscreen", monospace';
+    ctx.fillText('UP/DN TRACK · PLAY/STOP', w / 2, 752);
   }
 
   clearGlow();
@@ -544,8 +540,6 @@ export default function OfflockCanvas({
   useEffect(() => {
     let alive = true;
     Promise.all([
-      document.fonts.load('700 48px "Mona"'),
-      document.fonts.load('400 40px "Mona"'),
       document.fonts.load('40px "Better VCR"'),
       document.fonts.load('40px "Silkscreen"'),
     ])
@@ -688,6 +682,12 @@ export default function OfflockCanvas({
         if (BUTTON_ANIM_MAP[ctrl]) {
           buttonObjects[ctrl] = obj;
           buttonBaseZ[ctrl] = obj.position.z;
+          // Clone material per button so hover/click lights up its surface independently
+          obj.traverse((child) => {
+            if (child.isMesh && child.material) {
+              child.material = child.material.clone();
+            }
+          });
         }
         if (ctrl === 'power') {
           powerButtonRef.current = obj;
@@ -788,6 +788,8 @@ export default function OfflockCanvas({
       }
     };
 
+    let hoveredCtrl = null;
+
     const onPointerMove = (e) => {
       const rect = dom.getBoundingClientRect();
       mouseTrack.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -813,6 +815,7 @@ export default function OfflockCanvas({
       }
 
       const ctrl = pickControl(e.clientX, e.clientY);
+      hoveredCtrl = ctrl;
       dom.style.cursor = ctrl === 'dial' ? 'ns-resize' : ctrl ? 'pointer' : 'default';
       onHoverHintRef.current(ctrl);
     };
@@ -874,6 +877,7 @@ export default function OfflockCanvas({
 
     const onPointerLeave = () => {
       mouseTrack.inside = false;
+      hoveredCtrl = null;
       if (!draggingDial) {
         onHoverHintRef.current(null);
       }
@@ -943,22 +947,34 @@ export default function OfflockCanvas({
       const elapsed = clock.elapsedTime;
       if (mixer) mixer.update(dt);
 
-      // Apply enhanced tactile press depth on top of button rest position
-      Object.keys(buttonPressState).forEach((ctrl) => {
-        const st = buttonPressState[ctrl];
+      // Apply enhanced tactile press depth & solid white surface glow on hover/press
+      Object.keys(buttonObjects).forEach((ctrl) => {
         const obj = buttonObjects[ctrl];
-        if (!st || !obj) return;
-        if (st.hold > 0) {
-          st.hold -= dt;
-        } else {
-          st.depth *= Math.exp(-16 * dt);
+        const st = buttonPressState[ctrl];
+        let targetEmissive = 0;
+        if (st) {
+          targetEmissive = 0.72;
+          if (st.hold > 0) {
+            st.hold -= dt;
+          } else {
+            st.depth *= Math.exp(-16 * dt);
+          }
+          if (st.depth < 0.00005 && st.hold <= 0) {
+            obj.position.z = buttonBaseZ[ctrl];
+            delete buttonPressState[ctrl];
+          } else {
+            obj.position.z = buttonBaseZ[ctrl] - st.depth;
+          }
+        } else if (hoveredCtrl === ctrl) {
+          targetEmissive = 0.28;
         }
-        if (st.depth < 0.00005 && st.hold <= 0) {
-          obj.position.z = buttonBaseZ[ctrl];
-          delete buttonPressState[ctrl];
-        } else {
-          obj.position.z = buttonBaseZ[ctrl] - st.depth;
-        }
+        obj.traverse((child) => {
+          if (child.isMesh && child.material && child.material.emissive) {
+            child.material.emissive.set('#ffffff');
+            const cur = child.material.emissiveIntensity || 0;
+            child.material.emissiveIntensity = cur + (targetEmissive - cur) * (1 - Math.exp(-14 * dt));
+          }
+        });
       });
 
       const phase = powerPhaseRef.current;

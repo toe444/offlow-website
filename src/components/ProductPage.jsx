@@ -5,7 +5,7 @@ import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Check, ChevronDown, Film, Minus, Plus, RotateCw, ShoppingBag } from 'lucide-react';
+import { Check, ChevronDown, Minus, Plus, RotateCw, ShoppingBag } from 'lucide-react';
 import { FLOWROLL_REVIEWS, FLOWROLL_SPECS } from '../data/content';
 import './ProductPage.css';
 
@@ -37,6 +37,8 @@ function FlowrollOrbitViewer() {
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
     controls.enableZoom = true;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.1;
     controls.minDistance = 2.0;
     controls.maxDistance = 7.5;
 
@@ -214,39 +216,6 @@ function OfflockOrbitViewer() {
   return <div ref={mountRef} className="product-orbit-canvas" />;
 }
 
-const FLOWROLL_DETAILS = [
-  {
-    title: '편안함을 닮은 곡선',
-    desc: '부드러운 원통형 실루엣과 자연스럽게 이어지는 곡면. 머리가 안정적으로 안착하는 오목한 중심부와 양측의 볼륨이 포근하게 감싸는 휴식 경험을 제공합니다.',
-    slot: '원통형 인체공학 실루엣 디테일',
-  },
-  {
-    title: '손끝에서 느껴지는 포근함',
-    desc: '부드러운 패브릭의 촉감과 따뜻한 레트로 스트라이프 패턴을 통해 침실에 자연스럽게 어우러지는 편안함을 담았습니다.',
-    slot: '패브릭 & 레트로 스트라이프 디테일',
-  },
-  {
-    title: '접촉 없이 시작되는 휴식',
-    desc: '블루투스 근접 감지 기술을 활용한 태그리스 취침 모드로 별도의 태그 접촉 없이 지정된 SNS 앱의 사용을 제한할 수 있도록 설계했습니다.',
-    slot: '태그리스 취침 모드 작동 영상 영역',
-  },
-  {
-    title: '하루의 긴장을 내려놓는 시간',
-    desc: '베개 내부의 에어셀이 부드럽게 팽창하고 수축하며 목과 어깨 주변을 편안하게 이완할 수 있도록 돕습니다.',
-    slot: '에어셀 안마 작동 영상 영역',
-  },
-  {
-    title: '나에게 맞는 수면 환경',
-    desc: '온도 조절과 다양한 사운드를 통해 취향에 맞는 편안한 취침 환경을 만들어보세요.',
-    slot: '온도 조절 및 백색소음 시연 영역',
-  },
-  {
-    title: '스마트폰 없이도 간편하게',
-    desc: 'OFFLOCK 전용 리모컨을 통해 스마트폰을 다시 켜지 않고도 주요 수면 기능을 조작할 수 있습니다.',
-    slot: 'OFFLOCK 연동 조작 안내 영역',
-  },
-];
-
 const FLOWROLL_QNA = [
   {
     q: '태그리스 취침 모드는 별도의 NFC 태그 접촉이 필요한가요?',
@@ -273,7 +242,6 @@ export default function ProductPage({
   onGoExperience,
 }) {
   const [quantity, setQuantity] = useState(1);
-  const [flowrollGallery, setFlowrollGallery] = useState('3d'); // 3d | main | curve | pattern
   const [offlockMedia, setOfflockMedia] = useState('3d'); // 3d | image
   const [openQaIdx, setOpenQaIdx] = useState(0);
   const [orderDone, setOrderDone] = useState(false);
@@ -314,51 +282,11 @@ export default function ProductPage({
             {/* FLOWROLL Purchase Hero */}
             <section className="product-hero">
               <div className="product-gallery">
-                <div className={`product-gallery__stage ${flowrollGallery === '3d' ? 'is-3d' : ''}`}>
-                  {flowrollGallery === '3d' ? (
-                    <>
-                      <FlowrollOrbitViewer />
-                      <span className="orbit-hint is-light">
-                        <RotateCw size={13} /> 드래그하여 360° 회전 · 스크롤로 확대/축소
-                      </span>
-                    </>
-                  ) : (
-                    <img
-                      src="/FLOWROLL.png"
-                      alt="FLOWROLL 스마트 수면 베개"
-                      className={`product-gallery__img view-${flowrollGallery}`}
-                    />
-                  )}
-                </div>
-                <div className="product-gallery__thumbs">
-                  <button
-                    type="button"
-                    className={`product-thumb ${flowrollGallery === '3d' ? 'is-active' : ''}`}
-                    onClick={() => setFlowrollGallery('3d')}
-                  >
-                    3D 모델 (360°)
-                  </button>
-                  <button
-                    type="button"
-                    className={`product-thumb ${flowrollGallery === 'main' ? 'is-active' : ''}`}
-                    onClick={() => setFlowrollGallery('main')}
-                  >
-                    대표 이미지
-                  </button>
-                  <button
-                    type="button"
-                    className={`product-thumb ${flowrollGallery === 'curve' ? 'is-active' : ''}`}
-                    onClick={() => setFlowrollGallery('curve')}
-                  >
-                    곡선 실루엣 확대
-                  </button>
-                  <button
-                    type="button"
-                    className={`product-thumb ${flowrollGallery === 'pattern' ? 'is-active' : ''}`}
-                    onClick={() => setFlowrollGallery('pattern')}
-                  >
-                    스트라이프 · 밴드 스타일
-                  </button>
+                <div className="product-gallery__stage is-3d">
+                  <FlowrollOrbitViewer />
+                  <span className="orbit-hint is-light">
+                    <RotateCw size={13} /> 드래그하여 360° 회전 · 스크롤로 확대/축소
+                  </span>
                 </div>
               </div>
 
@@ -444,26 +372,6 @@ export default function ProductPage({
               </div>
             </section>
 
-            {/* Detailed Story Blocks */}
-            <section className="product-details">
-              <h2 className="product-section-title">제품 상세 설명</h2>
-              <div className="product-details__grid">
-                {FLOWROLL_DETAILS.map((item, i) => (
-                  <article key={item.title} className="product-detail-row">
-                    <div className="product-detail-row__copy">
-                      <span className="product-detail-row__num">0{i + 1}</span>
-                      <h3>{item.title}</h3>
-                      <p>{item.desc}</p>
-                    </div>
-                    <div className="product-detail-row__media">
-                      <Film size={16} />
-                      <span>{item.slot}</span>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-
             {/* Specifications */}
             <section className="product-specs">
               <h2 className="product-section-title">상품 사양</h2>
@@ -477,29 +385,26 @@ export default function ProductPage({
               </div>
             </section>
 
-            {/* Reviews */}
+            {/* Continuous Horizontal Reviews */}
             <section className="product-reviews">
-              <div className="product-section-head">
-                <h2 className="product-section-title">사용자 리뷰</h2>
-                <span className="product-section-note">
-                  제품 콘셉트를 기반으로 작성된 가상 사용자 리뷰입니다.
-                </span>
-              </div>
-              <div className="product-reviews__grid">
-                {FLOWROLL_REVIEWS.map((rev) => (
-                  <article key={rev.id} className="product-review-item">
-                    <div className="product-review-item__top">
-                      <span className="product-review-item__stars">{rev.rating}</span>
-                      <span className="product-review-item__author">{rev.author}</span>
-                    </div>
-                    <h3>{rev.quote}</h3>
-                    <p>{rev.body}</p>
-                  </article>
-                ))}
+              <h2 className="product-section-title">사용자 리뷰</h2>
+              <div className="product-reviews__marquee">
+                <div className="product-reviews__track">
+                  {[...FLOWROLL_REVIEWS, ...FLOWROLL_REVIEWS].map((rev, idx) => (
+                    <article key={`${rev.id}-${idx}`} className="product-review-item">
+                      <div className="product-review-item__top">
+                        <span className="product-review-item__stars">{rev.rating}</span>
+                        <span className="product-review-item__author">{rev.author}</span>
+                      </div>
+                      <h3>{rev.quote}</h3>
+                      <p>{rev.body}</p>
+                    </article>
+                  ))}
+                </div>
               </div>
             </section>
 
-            {/* Q&A */}
+            {/* Smooth Accordion Q&A */}
             <section className="product-qna">
               <h2 className="product-section-title">Q&amp;A</h2>
               <div className="product-qna__list">
@@ -518,11 +423,11 @@ export default function ProductPage({
                         </span>
                         <ChevronDown size={18} className="product-qna-item__icon" />
                       </button>
-                      {isOpen && (
+                      <div className="product-qna-item__collapse">
                         <div className="product-qna-item__a">
                           <strong>A.</strong> {item.a}
                         </div>
-                      )}
+                      </div>
                     </div>
                   );
                 })}
