@@ -256,10 +256,14 @@ export default function BrandSection() {
 
             <article className="identity-item">
               <div className="identity-item__media">
-                <img
-                  src="/OFFLOCK UI.png"
-                  alt="리모컨의 버튼 및 다이얼 클로즈업"
-                  className="identity-crop-tactile"
+                <video
+                  src="/images/identity-tactile.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  aria-label="Tactile Minimalism — 택타일 미니멀리즘"
+                  className="identity-media-cover"
                 />
               </div>
               <h3 className="identity-item__title">Tactile Minimalism — 택타일 미니멀리즘</h3>
