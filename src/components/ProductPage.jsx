@@ -6,7 +6,7 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Check, ChevronDown, Minus, Plus, RotateCw, ShoppingBag } from 'lucide-react';
-import { FLOWROLL_REVIEWS, FLOWROLL_SPECS } from '../data/content';
+import { FLOWROLL_REVIEWS, FLOWROLL_SPECS, OFFLOCK_SPECS } from '../data/content';
 import './ProductPage.css';
 
 function FlowrollOrbitViewer() {
@@ -458,8 +458,9 @@ export default function ProductPage({
             </section>
           </>
         ) : (
-          /* OFFLOCK Detail Page */
-          <section className="product-hero">
+          <>
+            {/* OFFLOCK Detail Page */}
+            <section className="product-hero">
             <div className="product-gallery">
               <div className="product-gallery__stage is-green">
                 {offlockMedia === '3d' ? (
@@ -542,6 +543,19 @@ export default function ProductPage({
               </p>
             </div>
           </section>
+
+          <section className="product-specs">
+            <h2 className="product-section-title">상품 사양</h2>
+            <div className="product-specs__table">
+              {OFFLOCK_SPECS.map((spec) => (
+                <div key={spec.label} className="product-spec-row">
+                  <dt>{spec.label}</dt>
+                  <dd>{spec.value}</dd>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
         )}
       </div>
 

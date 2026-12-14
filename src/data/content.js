@@ -188,6 +188,16 @@ export const FLOWROLL_SPECS = [
   { label: '내부 구조', value: '쿠션 충전재, 에어셀, 센서 및 전자 모듈' },
   { label: '연결 방식', value: 'Bluetooth Low Energy' },
   { label: '조작 방식', value: '전용 앱 및 OFFLOCK 리모컨' },
-  { label: '크기', value: '추후 확정' },
-  { label: '무게', value: '추후 확정' },
+  { label: '크기', value: '480 × 180 × 180 mm' },
+  { label: '무게', value: '약 1.15 kg' },
+];
+
+export const OFFLOCK_SPECS = [
+  { label: '브랜드', value: 'OFFLOW' },
+  { label: '제품명', value: 'OFFLOCK' },
+  { label: '제품 유형', value: '스마트 수면 리모컨' },
+  { label: '연결 방식', value: 'Bluetooth Low Energy' },
+  { label: '충전 방식', value: 'USB-C' },
+  { label: '크기', value: '74 × 115 × 24 mm' },
+  { label: '무게', value: '약 95 g' },
 ];
