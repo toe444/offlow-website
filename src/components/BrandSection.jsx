@@ -189,10 +189,7 @@ export default function BrandSection() {
 
           <div ref={visualRef} className="brand-story__visual">
             <div ref={storyFrameRef} className="brand-story__frame">
-              <img src="/FLOWROLL.png" alt="따뜻한 분위기의 FLOWROLL" className="brand-story__img" />
-              <span className="brand-story__caption">
-                Warm bedroom mood · 추후 라이프스타일 사진 교체 가능 영역
-              </span>
+              <img src="/images/brand-story.png" alt="OFFLOW 브랜드 스토리" className="brand-story__img" />
             </div>
           </div>
         </div>
@@ -222,15 +219,8 @@ export default function BrandSection() {
           >
             {[...LIFESTYLE_SCENES, ...LIFESTYLE_SCENES].map((scene, idx) => (
               <figure key={`${scene.id}-${idx}`} className="lifestyle-card">
-                <div
-                  className="lifestyle-card__media"
-                  style={{ backgroundColor: scene.tone, color: scene.accent }}
-                >
-                  {scene.image ? (
-                    <img src={scene.image} alt={scene.sceneLabel} draggable="false" />
-                  ) : (
-                    <span className="lifestyle-card__placeholder">{scene.sceneLabel}</span>
-                  )}
+                <div className="lifestyle-card__media">
+                  <img src={scene.image} alt={scene.alt} draggable="false" />
                 </div>
               </figure>
             ))}
@@ -253,8 +243,8 @@ export default function BrandSection() {
             <article className="identity-item">
               <div className="identity-item__media">
                 <img
-                  src="/FLOWROLL.png"
-                  alt="FLOWROLL의 원통형 실루엣과 오목한 중심부"
+                  src="/images/identity-cozy.png"
+                  alt="Cozy — 포근함"
                   className="identity-crop-cozy"
                 />
               </div>
@@ -281,8 +271,8 @@ export default function BrandSection() {
             <article className="identity-item">
               <div className="identity-item__media">
                 <img
-                  src="/FLOWROLL.png"
-                  alt="오렌지 스트라이프 패턴과 레트로 감성"
+                  src="/images/identity-retro.jpg"
+                  alt="Retro — 레트로"
                   className="identity-crop-retro"
                 />
               </div>

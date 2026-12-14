@@ -130,28 +130,15 @@
 
 .brand-story__frame {
   aspect-ratio: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(24px, 3vw, 48px);
-  background-color: #f3e3c9;
-  border: 1px solid rgba(68, 40, 31, 0.1);
   overflow: hidden;
   will-change: border-radius;
 }
 
 .brand-story__img {
   width: 100%;
-  height: auto;
-  margin-bottom: 18px;
-}
-
-.brand-story__caption {
+  height: 100%;
+  object-fit: cover;
   display: block;
-  font-size: var(--fs-caption);
-  color: rgba(68, 40, 31, 0.58);
-  text-align: right;
 }
 
 /* ---------- Lifestyle strip ---------- */
@@ -214,12 +201,7 @@
 
 .lifestyle-card__media {
   aspect-ratio: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
   overflow: hidden;
-  border: 1px solid rgba(68, 40, 31, 0.12);
 }
 
 .lifestyle-card__media img {
@@ -272,8 +254,8 @@
 }
 
 .identity-crop-cozy {
-  padding: 24px;
-  object-fit: contain !important;
+  object-fit: cover;
+  object-position: center;
 }
 
 .identity-crop-tactile {
@@ -282,8 +264,8 @@
 }
 
 .identity-crop-retro {
-  object-position: 35% 45%;
-  transform: scale(1.35);
+  object-fit: cover;
+  object-position: center;
 }
 
 .identity-item__title {
@@ -383,9 +365,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(48px, 5vw, 96px) clamp(24px, 3vw, 64px);
-  background-color: #f3e3c9;
-  border: 1px solid rgba(68, 40, 31, 0.1);
+  padding: clamp(24px, 3vw, 48px) 0;
 }
 
 .brand-logo-showcase__logo {

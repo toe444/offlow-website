@@ -8,7 +8,7 @@ export const FLOWROLL_FEATURES = [
     description:
       '베개에 머리를 기대고 스마트폰이 설정된 거리 안으로 들어오면 지정된 SNS 앱의 사용을 자동으로 제한합니다. 별도의 태그 접촉 없이 블루투스 근접 감지를 통해 작동하며, 전용 앱에서 감지 거리와 취침 시간을 설정할 수 있습니다.',
     hotspot: { x: 50, y: 42 },
-    videoLabel: '태그리스 근접 감지 시연 영상 영역',
+    image: '/images/feature-tagless.png',
   },
   {
     id: 'aircell',
@@ -19,7 +19,7 @@ export const FLOWROLL_FEATURES = [
     description:
       '베개 내부의 에어셀이 부드럽게 팽창하고 수축하며 목과 어깨, 승모근 주변을 편안하게 이완할 수 있도록 돕습니다.',
     hotspot: { x: 46, y: 56 },
-    videoLabel: '에어셀 팽창·수축 이완 영상 영역',
+    image: '/images/feature-aircell.png',
   },
   {
     id: 'temp',
@@ -30,7 +30,7 @@ export const FLOWROLL_FEATURES = [
     description:
       '사용자의 취향과 주변 환경에 맞춰 베개의 온도를 조절할 수 있습니다. 나만의 편안한 온도로 하루의 끝을 따뜻하게 마무리하세요.',
     hotspot: { x: 56, y: 48 },
-    videoLabel: '온열 순환 온도 조절 영상 영역',
+    image: '/images/feature-temp.png',
   },
   {
     id: 'sound',
@@ -41,7 +41,7 @@ export const FLOWROLL_FEATURES = [
     description:
       '베개 양측에 내장된 스피커를 통해 빗소리, 파도 소리, 자연음, 화이트 노이즈 등 다양한 사운드를 재생할 수 있습니다.',
     hotspot: { x: 76, y: 62 },
-    videoLabel: '양측 내장 스피커 사운드 영상 영역',
+    image: '/images/feature-sound.png',
   },
 ];
 
@@ -142,57 +142,11 @@ export const PHILOSOPHY_BLOCKS = [
 ];
 
 export const LIFESTYLE_SCENES = [
-  {
-    id: 1,
-    caption: '화면을 내려놓는 시간',
-    sceneLabel: '01 · 늦은 밤 스마트폰을 사용하는 모습',
-    tone: '#2c221e',
-    accent: '#dc5838',
-  },
-  {
-    id: 2,
-    caption: '화면을 내려놓는 시간',
-    sceneLabel: '02 · 스마트폰을 협탁에 내려놓는 모습',
-    tone: '#3c2b22',
-    accent: '#faedd8',
-  },
-  {
-    id: 3,
-    caption: '나만의 포근한 공간',
-    sceneLabel: '03 · 따뜻하게 빛나는 무드등',
-    tone: '#4d3121',
-    accent: '#e69b56',
-  },
-  {
-    id: 4,
-    caption: '손끝으로 느끼는 편안함',
-    sceneLabel: '04 · FLOWROLL의 부드러운 패브릭 질감',
-    tone: '#faedd8',
-    accent: '#dc5838',
-    image: '/FLOWROLL.png',
-  },
-  {
-    id: 5,
-    caption: '손끝으로 느끼는 편안함',
-    sceneLabel: '05 · OFFLOCK을 조작하는 손',
-    tone: '#216a50',
-    accent: '#faedd8',
-    image: '/OFFLOCK UI.png',
-  },
-  {
-    id: 6,
-    caption: '고요하게 마무리하는 하루',
-    sceneLabel: '06 · 편안하게 휴식하는 사람',
-    tone: '#2c3d35',
-    accent: '#faedd8',
-  },
-  {
-    id: 7,
-    caption: '가볍게 시작하는 아침',
-    sceneLabel: '07 · 아침 햇살이 들어오는 침실',
-    tone: '#f2dec0',
-    accent: '#dc5838',
-  },
+  { id: 1, image: '/images/mood-1.png', alt: '디지털 웰니스 무드보드 1' },
+  { id: 2, image: '/images/mood-2.png', alt: '디지털 웰니스 무드보드 2' },
+  { id: 3, image: '/images/mood-3.png', alt: '디지털 웰니스 무드보드 3' },
+  { id: 4, image: '/images/mood-4.png', alt: '디지털 웰니스 무드보드 4' },
+  { id: 5, image: '/images/mood-5.png', alt: '디지털 웰니스 무드보드 5' },
 ];
 
 export const BRAND_COLORS = [

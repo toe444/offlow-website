@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, ArrowUpRight, Film } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, ArrowUpRight } from 'lucide-react';
 import { FLOWROLL_FEATURES, FLOWROLL_REVIEWS } from '../data/content';
 import FlowrollCanvas from './FlowrollCanvas';
 import './FlowrollSection.css';
@@ -69,10 +69,17 @@ export default function FlowrollSection({ onOpenProduct }) {
 
         <div className="flowroll-feature__body">
           <p className="flowroll-feature__desc">{feat.description}</p>
-          <div className="flowroll-feature__video-slot">
-            <Film size={14} strokeWidth={1.6} />
-            <span>{feat.videoLabel} (추후 영상 연결 영역)</span>
-          </div>
+          {feat.image && (
+            <div className="flowroll-feature__media">
+              <img
+                src={feat.image}
+                alt={feat.title}
+                className="flowroll-feature__img"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          )}
         </div>
       </div>
     );
